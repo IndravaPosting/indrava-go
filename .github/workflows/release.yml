@@ -1,0 +1,20 @@
+name: Release
+# Go modules are published by the tag itself; this checks the tag and warms the proxy and pkg.go.dev.
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go test ./...
+      - run: GOPROXY=https://proxy.golang.org GO111MODULE=on go list -m github.com/IndravaPosting/indrava-go@${GITHUB_REF_NAME}
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

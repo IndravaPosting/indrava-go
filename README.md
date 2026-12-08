@@ -1,0 +1,80 @@
+# indrava-go
+
+[![CI](https://github.com/IndravaPosting/indrava-go/actions/workflows/ci.yml/badge.svg)](https://github.com/IndravaPosting/indrava-go/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/IndravaPosting/indrava-go.svg)](https://pkg.go.dev/github.com/IndravaPosting/indrava-go)
+
+The Go client for the [Indrava](https://indrava.net) API: schedule and publish social media posts,
+manage channels, media, approvals, the inbox and analytics. One method per API operation (all
+270), typed input structs, retries on 429, standard library only. Go 1.23 or newer.
+
+## Install
+
+```sh
+go get github.com/IndravaPosting/indrava-go
+```
+
+## Quickstart
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	indrava "github.com/IndravaPosting/indrava-go"
+)
+
+func main() {
+	ctx := context.Background()
+	client := indrava.NewClient("") // empty: reads INDRAVA_API_KEY
+
+	var channels []struct{ ID, Name string }
+	if err := client.Call(ctx, "channels.list", nil, &channels); err != nil {
+		log.Fatal(err)
+	}
+
+	post, err := client.PostsSave(ctx, indrava.PostsSaveInput{
+		Action:      "schedule",
+		ScheduledAt: indrava.Ptr("2027-01-31T09:00:00Z"),
+		Parts:       []map[string]any{{"text": "Hello from Indrava"}},
+		Targets:     []map[string]any{{"channelId": channels[0].ID}},
+	}, indrava.WithIdempotencyKey("launch-1")) // a retry returns the same post
+	fmt.Println(post, err)
+}
+```
+
+## Authentication
+
+Make an API key in the app under Developers; its scopes decide what it may call (`InfoMe` says
+which). Pass it to `NewClient` or set `INDRAVA_API_KEY`. `WithTokenFunc` supplies a token per
+request, for OAuth tokens that rotate. Without the `posts:publish` scope a key only saves drafts.
+
+## Usage
+
+- `posts.save` is `client.PostsSave`, `analytics.overview` is `client.AnalyticsOverview`. Each takes
+  an input struct (path, query and body fields in one; optional scalars are pointers, use `indrava.Ptr`)
+  and returns the decoded JSON as `any`.
+- For your own types use `client.Call(ctx, "posts.get", map[string]any{"id": id}, &post)`.
+- Errors are `*indrava.Error` with `Status`, `Code`, `Message`, `Data`, `Body` and, on a 429,
+  `RetryAfter` (`errors.As`). A 429 is retried twice by default (`WithMaxRetries`), waiting for `Retry-After`.
+- `client.Pages(ctx, "posts.list", ...)` is an iterator over every item, following the cursor.
+- `client.Upload(ctx, "photo.jpg", reader, "image/jpeg", "")` adds a file to the media library; pass
+  the answer's `id` in a part's `mediaIds`.
+- Another host: `WithBaseURL("https://api.example.com")` (origin, without `/api/v1`) or `INDRAVA_BASE_URL`.
+- Webhooks: `indrava.VerifyWebhook(secret, rawBody, r.Header)`.
+
+`examples/` has listing channels, scheduling a post with media and listing posts.
+
+## Development
+
+`operations_gen.go` is generated from `openapi.json`: `go generate ./...` (`go run ./internal/gen -check`
+fails when stale). Tests: `go test ./...`.
+
+## Links
+
+[API docs](https://indrava.forumulate.com) · [App](https://app.indrava.net) · MCP server: `https://api.indrava.net/mcp`
+ · other SDKs: [indrava-python](https://github.com/IndravaPosting/indrava-python), [indrava-ruby](https://github.com/IndravaPosting/indrava-ruby)
+
+MIT licensed.
