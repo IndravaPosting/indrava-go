@@ -4225,29 +4225,30 @@ type PostsRetryInput struct {
 
 // PostsSaveInput is the input of posts.save: path, query and body fields in one struct.
 type PostsSaveInput struct {
-	Action         string           `json:"action"` // one of: draft, schedule, now
-	AiGenerated    *bool            `json:"aiGenerated,omitempty"`
-	AllowDuplicate *bool            `json:"allowDuplicate,omitempty"`
-	AutoFit        *bool            `json:"autoFit,omitempty"`
-	Campaign       *string          `json:"campaign,omitempty"`
-	ChannelIDs     any              `json:"channelIds,omitempty"`
-	ChannelSetID   *string          `json:"channelSetId,omitempty"`
-	Channels       any              `json:"channels,omitempty"`
-	ClientID       *string          `json:"clientId,omitempty"`
-	Copy           map[string]any   `json:"copy,omitempty"`
-	Cover          any              `json:"cover,omitempty"`
-	DryRun         *bool            `json:"dryRun,omitempty"`
-	ID             *string          `json:"id,omitempty"`
-	IdempotencyKey *string          `json:"idempotencyKey,omitempty"`
-	Ignore         []string         `json:"ignore,omitempty"`
-	Media          any              `json:"media,omitempty"`
-	MediaAsync     *bool            `json:"mediaAsync,omitempty"`
-	Parts          []map[string]any `json:"parts,omitempty"`
-	Providers      []string         `json:"providers,omitempty"`
-	ScheduledAt    *string          `json:"scheduledAt,omitempty"`
-	Standard       map[string]any   `json:"standard,omitempty"`
-	TagIDs         []string         `json:"tagIds,omitempty"`
-	Targets        []map[string]any `json:"targets,omitempty"`
+	Action           string           `json:"action"` // one of: draft, schedule, now
+	AiGenerated      *bool            `json:"aiGenerated,omitempty"`
+	AllowDuplicate   *bool            `json:"allowDuplicate,omitempty"`
+	AutoFit          *bool            `json:"autoFit,omitempty"`
+	Campaign         *string          `json:"campaign,omitempty"`
+	ChannelIDs       any              `json:"channelIds,omitempty"`
+	ChannelSetID     *string          `json:"channelSetId,omitempty"`
+	Channels         any              `json:"channels,omitempty"`
+	ClientID         *string          `json:"clientId,omitempty"`
+	Copy             map[string]any   `json:"copy,omitempty"`
+	Cover            any              `json:"cover,omitempty"`
+	DryRun           *bool            `json:"dryRun,omitempty"`
+	ID               *string          `json:"id,omitempty"`
+	IdempotencyKey   *string          `json:"idempotencyKey,omitempty"`
+	Ignore           []string         `json:"ignore,omitempty"`
+	IncludeBroadcast *bool            `json:"includeBroadcast,omitempty"`
+	Media            any              `json:"media,omitempty"`
+	MediaAsync       *bool            `json:"mediaAsync,omitempty"`
+	Parts            []map[string]any `json:"parts,omitempty"`
+	Providers        []string         `json:"providers,omitempty"`
+	ScheduledAt      *string          `json:"scheduledAt,omitempty"`
+	Standard         map[string]any   `json:"standard,omitempty"`
+	TagIDs           []string         `json:"tagIds,omitempty"`
+	Targets          []map[string]any `json:"targets,omitempty"`
 }
 
 // PostsSetRemoteInput is the input of posts.setRemote: path, query and body fields in one struct.
@@ -4261,23 +4262,24 @@ type PostsSetRemoteInput struct {
 
 // PostsValidateInput is the input of posts.validate: path, query and body fields in one struct.
 type PostsValidateInput struct {
-	AiGenerated  *bool            `json:"aiGenerated,omitempty"`
-	AutoFit      *bool            `json:"autoFit,omitempty"`
-	Campaign     *string          `json:"campaign,omitempty"`
-	ChannelIDs   any              `json:"channelIds,omitempty"`
-	ChannelSetID *string          `json:"channelSetId,omitempty"`
-	Channels     any              `json:"channels,omitempty"`
-	ClientID     *string          `json:"clientId,omitempty"`
-	Copy         map[string]any   `json:"copy,omitempty"`
-	Cover        any              `json:"cover,omitempty"`
-	ID           *string          `json:"id,omitempty"`
-	Ignore       []string         `json:"ignore,omitempty"`
-	Media        any              `json:"media,omitempty"`
-	Parts        []map[string]any `json:"parts,omitempty"`
-	Preview      *bool            `json:"preview,omitempty"`
-	Providers    []string         `json:"providers,omitempty"`
-	Standard     map[string]any   `json:"standard,omitempty"`
-	Targets      []map[string]any `json:"targets,omitempty"`
+	AiGenerated      *bool            `json:"aiGenerated,omitempty"`
+	AutoFit          *bool            `json:"autoFit,omitempty"`
+	Campaign         *string          `json:"campaign,omitempty"`
+	ChannelIDs       any              `json:"channelIds,omitempty"`
+	ChannelSetID     *string          `json:"channelSetId,omitempty"`
+	Channels         any              `json:"channels,omitempty"`
+	ClientID         *string          `json:"clientId,omitempty"`
+	Copy             map[string]any   `json:"copy,omitempty"`
+	Cover            any              `json:"cover,omitempty"`
+	ID               *string          `json:"id,omitempty"`
+	Ignore           []string         `json:"ignore,omitempty"`
+	IncludeBroadcast *bool            `json:"includeBroadcast,omitempty"`
+	Media            any              `json:"media,omitempty"`
+	Parts            []map[string]any `json:"parts,omitempty"`
+	Preview          *bool            `json:"preview,omitempty"`
+	Providers        []string         `json:"providers,omitempty"`
+	Standard         map[string]any   `json:"standard,omitempty"`
+	Targets          []map[string]any `json:"targets,omitempty"`
 }
 
 // PreferencesSetInput is the input of preferences.set: path, query and body fields in one struct.

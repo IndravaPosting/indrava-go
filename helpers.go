@@ -220,7 +220,7 @@ func sameName(a, b string) bool {
 }
 
 // MatchChannels answers the channel ids for one word as the CLI's --channel takes it: an id,
-// "all", a channel set's name (all its channels), or one channel by platform ("instagram"),
+// "all" (every channel but partner/broadcast ones), "all+broadcast" (those too), a channel set's name (all its channels), or one channel by platform ("instagram"),
 // "@handle" or name. A word that matches several channels (or none) is an error listing them.
 func MatchChannels(word string, channels []NamedChannel, sets []NamedSet) ([]string, error) {
 	ids := make([]string, len(channels))
@@ -276,6 +276,8 @@ func MatchChannels(word string, channels []NamedChannel, sets []NamedSet) ([]str
 }
 
 // ResolveChannels answers the channel ids for words as MatchChannels takes them, without duplicates.
+// Only ids come back: when the words were anything but "all" alone, add "includeBroadcast": true to
+// the post, or the API answers 400 broadcast_not_confirmed for a partner channel.
 func (c *Client) ResolveChannels(ctx context.Context, words []string) ([]string, error) {
 	var channels []NamedChannel
 	if err := c.Call(ctx, "channels.list", map[string]any{"status": "active"}, &channels); err != nil {
