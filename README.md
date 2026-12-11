@@ -5,7 +5,7 @@
 
 The Go client for the [Indrava](https://indrava.net) API: schedule and publish social media posts,
 manage channels, media, approvals, the inbox and analytics. One method per API operation (all
-694), typed input structs, retries on 429, standard library only. Go 1.23 or newer.
+701), typed input structs, retries on 429, standard library only. Go 1.23 or newer.
 
 ## Install
 
