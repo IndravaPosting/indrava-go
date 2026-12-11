@@ -205,6 +205,8 @@ type NamedChannel struct {
 	Name     string `json:"name"`
 	Provider string `json:"provider"`
 	Handle   string `json:"handle"`
+	// Broadcast marks a partner/broadcast channel: left out of "all", kept by "all+broadcast" or by name.
+	Broadcast bool `json:"broadcast"`
 }
 
 // NamedSet is what MatchChannels reads of a channel set.
@@ -225,8 +227,18 @@ func MatchChannels(word string, channels []NamedChannel, sets []NamedSet) ([]str
 	for i, c := range channels {
 		ids[i] = c.ID
 	}
-	if word == "all" {
+	// a broadcast channel fans out to partners: only "all+broadcast" or its own name sends there
+	if word == "all+broadcast" {
 		return ids, nil
+	}
+	if word == "all" {
+		out := []string{}
+		for _, c := range channels {
+			if !c.Broadcast {
+				out = append(out, c.ID)
+			}
+		}
+		return out, nil
 	}
 	if slices.Contains(ids, word) {
 		return []string{word}, nil

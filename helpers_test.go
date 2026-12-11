@@ -111,9 +111,10 @@ func TestMatchChannels(t *testing.T) {
 	chs := []NamedChannel{
 		{ID: "c1", Name: "Crossly", Provider: "instagram", Handle: "crosslycommerce"},
 		{ID: "c2", Name: "Crossly", Provider: "tiktok"},
+		{ID: "c3", Name: "Partners", Provider: "discord-broadcast", Broadcast: true},
 	}
 	sets := []NamedSet{{Name: "Launch", ChannelIDs: []string{"c2"}}}
-	for word, want := range map[string]string{"@crosslycommerce": "c1", "tiktok": "c2", "launch": "c2", "all": "c1,c2"} {
+	for word, want := range map[string]string{"@crosslycommerce": "c1", "tiktok": "c2", "launch": "c2", "all": "c1,c2", "all+broadcast": "c1,c2,c3", "partners": "c3"} {
 		got, err := MatchChannels(word, chs, sets)
 		if err != nil || strings.Join(got, ",") != want {
 			t.Fatal(word, got, err)

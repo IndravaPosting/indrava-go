@@ -253,8 +253,11 @@ var operations = map[string]operation{
 	"channelSets.remove":                   {"DELETE", "/sets/{id}", nil},
 	"channelSets.save":                     {"POST", "/sets", nil},
 	"channelTemplates.get":                 {"GET", "/channels/{channelId}/template", nil},
+	"channelTemplates.list":                {"GET", "/channels/templates", nil},
+	"channelTemplates.patch":               {"PATCH", "/channels/{channelId}/template", nil},
 	"channelTemplates.remove":              {"DELETE", "/channels/{channelId}/template", nil},
 	"channelTemplates.save":                {"PUT", "/channels/{channelId}/template", nil},
+	"channelTemplates.saveMany":            {"PUT", "/channels/templates", nil},
 	"channels.connect":                     {"POST", "/channels/connect", nil},
 	"channels.disable":                     {"POST", "/channels/{id}/disable", nil},
 	"channels.enable":                      {"POST", "/channels/{id}/enable", nil},
@@ -472,15 +475,19 @@ var operations = map[string]operation{
 	"linkDns.cloudflare":                   {"POST", "/links/domains/{host}/dns/cloudflare", nil},
 	"linkDns.domainConnect":                {"GET", "/links/domains/{host}/dns/domain-connect", nil},
 	"links.addDomain":                      {"POST", "/links/domains", nil},
+	"links.applyPreset":                    {"POST", "/links/presets/{name}/apply", nil},
 	"links.connectShortener":               {"POST", "/links/shorteners", nil},
 	"links.create":                         {"POST", "/links", nil},
 	"links.domainSetup":                    {"GET", "/links/domains/{host}/setup", []string{"platform"}},
 	"links.list":                           {"GET", "/links", []string{"postId", "limit", "offset"}},
+	"links.presets":                        {"GET", "/links/presets", nil},
 	"links.remove":                         {"DELETE", "/links/{id}", nil},
 	"links.removeDomain":                   {"DELETE", "/links/domains/{host}", nil},
 	"links.removeShortener":                {"DELETE", "/links/shorteners/{id}", nil},
+	"links.resolveUtm":                     {"GET", "/links/utm/resolve", []string{"channelId", "campaign"}},
 	"links.setChannelShortener":            {"PUT", "/links/channels/{channelId}/shortener", nil},
 	"links.setChannelUtm":                  {"PUT", "/links/channels/{channelId}/utm", nil},
+	"links.setManyChannelUtm":              {"PUT", "/links/channels/utm", nil},
 	"links.settings":                       {"GET", "/links/settings", nil},
 	"links.shortenerDomains":               {"POST", "/links/shorteners/domains", nil},
 	"links.shorteners":                     {"GET", "/links/shorteners", nil},
@@ -2204,6 +2211,18 @@ type ChannelTemplatesGetInput struct {
 	ChannelID string `json:"channelId"`
 }
 
+// ChannelTemplatesPatchInput is the input of channelTemplates.patch: path, query and body fields in one struct.
+type ChannelTemplatesPatchInput struct {
+	ChannelID    string         `json:"channelId"`
+	CreatedAt    any            `json:"createdAt,omitempty"`
+	FirstComment *string        `json:"firstComment,omitempty"`
+	Settings     map[string]any `json:"settings,omitempty"`
+	Source       any            `json:"source,omitempty"`
+	Text         *string        `json:"text,omitempty"`
+	Title        *string        `json:"title,omitempty"`
+	UpdatedAt    any            `json:"updatedAt,omitempty"`
+}
+
 // ChannelTemplatesRemoveInput is the input of channelTemplates.remove: path, query and body fields in one struct.
 type ChannelTemplatesRemoveInput struct {
 	ChannelID string `json:"channelId"`
@@ -2212,15 +2231,25 @@ type ChannelTemplatesRemoveInput struct {
 // ChannelTemplatesSaveInput is the input of channelTemplates.save: path, query and body fields in one struct.
 type ChannelTemplatesSaveInput struct {
 	ChannelID    string         `json:"channelId"`
+	CreatedAt    any            `json:"createdAt,omitempty"`
 	FirstComment *string        `json:"firstComment,omitempty"`
 	Settings     map[string]any `json:"settings,omitempty"`
+	Source       any            `json:"source,omitempty"`
 	Text         *string        `json:"text,omitempty"`
 	Title        *string        `json:"title,omitempty"`
+	UpdatedAt    any            `json:"updatedAt,omitempty"`
+}
+
+// ChannelTemplatesSaveManyInput is the input of channelTemplates.saveMany: path, query and body fields in one struct.
+type ChannelTemplatesSaveManyInput struct {
+	Mode     *string        `json:"mode,omitempty"` // one of: replace, merge
+	Targets  any            `json:"targets"`
+	Template map[string]any `json:"template"`
 }
 
 // ChannelsConnectInput is the input of channels.connect: path, query and body fields in one struct.
 type ChannelsConnectInput struct {
-	Credentials map[string]any `json:"credentials"`
+	Credentials map[string]any `json:"credentials,omitempty"`
 	Provider    string         `json:"provider"`
 }
 
@@ -3389,6 +3418,17 @@ type LinksAddDomainInput struct {
 	PathPrefix *string `json:"pathPrefix,omitempty"`
 }
 
+// LinksApplyPresetInput is the input of links.applyPreset: path, query and body fields in one struct.
+type LinksApplyPresetInput struct {
+	Name         string  `json:"name"` // one of: link-in-first-comment
+	Channels     any     `json:"channels,omitempty"`
+	DelayMinutes *int    `json:"delayMinutes,omitempty"`
+	Shorten      *bool   `json:"shorten,omitempty"`
+	ShortenOnX   *bool   `json:"shortenOnX,omitempty"`
+	UtmMedium    *string `json:"utmMedium,omitempty"`
+	UtmSource    *string `json:"utmSource,omitempty"`
+}
+
 // LinksConnectShortenerInput is the input of links.connectShortener: path, query and body fields in one struct.
 type LinksConnectShortenerInput struct {
 	Domain *string `json:"domain"`
@@ -3432,6 +3472,12 @@ type LinksRemoveShortenerInput struct {
 	ID string `json:"id"`
 }
 
+// LinksResolveUtmInput is the input of links.resolveUtm: path, query and body fields in one struct.
+type LinksResolveUtmInput struct {
+	ChannelID string  `json:"channelId"`
+	Campaign  *string `json:"campaign,omitempty"`
+}
+
 // LinksSetChannelShortenerInput is the input of links.setChannelShortener: path, query and body fields in one struct.
 type LinksSetChannelShortenerInput struct {
 	ChannelID   string  `json:"channelId"`
@@ -3442,6 +3488,13 @@ type LinksSetChannelShortenerInput struct {
 type LinksSetChannelUtmInput struct {
 	ChannelID string         `json:"channelId"`
 	Utm       map[string]any `json:"utm"`
+}
+
+// LinksSetManyChannelUtmInput is the input of links.setManyChannelUtm: path, query and body fields in one struct.
+type LinksSetManyChannelUtmInput struct {
+	Mode    *string        `json:"mode,omitempty"` // one of: replace, merge
+	Targets any            `json:"targets"`
+	Utm     map[string]any `json:"utm"`
 }
 
 // LinksShortenerDomainsInput is the input of links.shortenerDomains: path, query and body fields in one struct.
@@ -3461,6 +3514,7 @@ type LinksStatsInput struct {
 type LinksUpdateSettingsInput struct {
 	Ask         *bool          `json:"ask,omitempty"`
 	Shorten     *bool          `json:"shorten,omitempty"`
+	ShortenOnX  *bool          `json:"shortenOnX,omitempty"`
 	ShortenerID *string        `json:"shortenerId,omitempty"`
 	Utm         map[string]any `json:"utm,omitempty"`
 }
@@ -4137,6 +4191,8 @@ type PostsListInput struct {
 type PostsPatchInput struct {
 	ID          string           `json:"id"`
 	Action      *string          `json:"action,omitempty"` // one of: draft, schedule, now
+	Campaign    *string          `json:"campaign,omitempty"`
+	Copy        map[string]any   `json:"copy,omitempty"`
 	MediaIDs    []string         `json:"mediaIds,omitempty"`
 	ScheduledAt *string          `json:"scheduledAt,omitempty"`
 	TargetIDs   []string         `json:"targetIds,omitempty"`
@@ -4173,16 +4229,20 @@ type PostsSaveInput struct {
 	AiGenerated    *bool            `json:"aiGenerated,omitempty"`
 	AllowDuplicate *bool            `json:"allowDuplicate,omitempty"`
 	AutoFit        *bool            `json:"autoFit,omitempty"`
+	Campaign       *string          `json:"campaign,omitempty"`
 	ChannelIDs     any              `json:"channelIds,omitempty"`
 	ChannelSetID   *string          `json:"channelSetId,omitempty"`
+	Channels       any              `json:"channels,omitempty"`
 	ClientID       *string          `json:"clientId,omitempty"`
 	Copy           map[string]any   `json:"copy,omitempty"`
 	Cover          any              `json:"cover,omitempty"`
 	DryRun         *bool            `json:"dryRun,omitempty"`
 	ID             *string          `json:"id,omitempty"`
 	IdempotencyKey *string          `json:"idempotencyKey,omitempty"`
+	Ignore         []string         `json:"ignore,omitempty"`
+	Media          any              `json:"media,omitempty"`
 	MediaAsync     *bool            `json:"mediaAsync,omitempty"`
-	Parts          []map[string]any `json:"parts"`
+	Parts          []map[string]any `json:"parts,omitempty"`
 	Providers      []string         `json:"providers,omitempty"`
 	ScheduledAt    *string          `json:"scheduledAt,omitempty"`
 	Standard       map[string]any   `json:"standard,omitempty"`
@@ -4203,13 +4263,17 @@ type PostsSetRemoteInput struct {
 type PostsValidateInput struct {
 	AiGenerated  *bool            `json:"aiGenerated,omitempty"`
 	AutoFit      *bool            `json:"autoFit,omitempty"`
+	Campaign     *string          `json:"campaign,omitempty"`
 	ChannelIDs   any              `json:"channelIds,omitempty"`
 	ChannelSetID *string          `json:"channelSetId,omitempty"`
+	Channels     any              `json:"channels,omitempty"`
 	ClientID     *string          `json:"clientId,omitempty"`
 	Copy         map[string]any   `json:"copy,omitempty"`
 	Cover        any              `json:"cover,omitempty"`
 	ID           *string          `json:"id,omitempty"`
-	Parts        []map[string]any `json:"parts"`
+	Ignore       []string         `json:"ignore,omitempty"`
+	Media        any              `json:"media,omitempty"`
+	Parts        []map[string]any `json:"parts,omitempty"`
 	Preview      *bool            `json:"preview,omitempty"`
 	Providers    []string         `json:"providers,omitempty"`
 	Standard     map[string]any   `json:"standard,omitempty"`
@@ -6456,6 +6520,20 @@ func (c *Client) ChannelTemplatesGet(ctx context.Context, in ChannelTemplatesGet
 	return out, err
 }
 
+// ChannelTemplatesList: List every channel's post template.
+func (c *Client) ChannelTemplatesList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelTemplates.list", nil, &out, opts...)
+	return out, err
+}
+
+// ChannelTemplatesPatch: Change part of a channel's post template.
+func (c *Client) ChannelTemplatesPatch(ctx context.Context, in ChannelTemplatesPatchInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelTemplates.patch", in, &out, opts...)
+	return out, err
+}
+
 // ChannelTemplatesRemove: Remove a channel's post template.
 func (c *Client) ChannelTemplatesRemove(ctx context.Context, in ChannelTemplatesRemoveInput, opts ...CallOption) (any, error) {
 	var out any
@@ -6467,6 +6545,13 @@ func (c *Client) ChannelTemplatesRemove(ctx context.Context, in ChannelTemplates
 func (c *Client) ChannelTemplatesSave(ctx context.Context, in ChannelTemplatesSaveInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "channelTemplates.save", in, &out, opts...)
+	return out, err
+}
+
+// ChannelTemplatesSaveMany: Set the post template of many channels.
+func (c *Client) ChannelTemplatesSaveMany(ctx context.Context, in ChannelTemplatesSaveManyInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelTemplates.saveMany", in, &out, opts...)
 	return out, err
 }
 
@@ -7989,6 +8074,13 @@ func (c *Client) LinksAddDomain(ctx context.Context, in LinksAddDomainInput, opt
 	return out, err
 }
 
+// LinksApplyPreset: Apply a link preset.
+func (c *Client) LinksApplyPreset(ctx context.Context, in LinksApplyPresetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.applyPreset", in, &out, opts...)
+	return out, err
+}
+
 // LinksConnectShortener: Connect a shortener account.
 func (c *Client) LinksConnectShortener(ctx context.Context, in LinksConnectShortenerInput, opts ...CallOption) (any, error) {
 	var out any
@@ -8017,6 +8109,13 @@ func (c *Client) LinksList(ctx context.Context, in *LinksListInput, opts ...Call
 	return out, err
 }
 
+// LinksPresets: List the link presets.
+func (c *Client) LinksPresets(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.presets", nil, &out, opts...)
+	return out, err
+}
+
 // LinksRemove: Delete a short link.
 func (c *Client) LinksRemove(ctx context.Context, in LinksRemoveInput, opts ...CallOption) (any, error) {
 	var out any
@@ -8038,6 +8137,13 @@ func (c *Client) LinksRemoveShortener(ctx context.Context, in LinksRemoveShorten
 	return out, err
 }
 
+// LinksResolveUtm: The UTM tags one channel's links would get.
+func (c *Client) LinksResolveUtm(ctx context.Context, in LinksResolveUtmInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.resolveUtm", in, &out, opts...)
+	return out, err
+}
+
 // LinksSetChannelShortener: Choose the shortener one channel's links go through.
 func (c *Client) LinksSetChannelShortener(ctx context.Context, in LinksSetChannelShortenerInput, opts ...CallOption) (any, error) {
 	var out any
@@ -8049,6 +8155,13 @@ func (c *Client) LinksSetChannelShortener(ctx context.Context, in LinksSetChanne
 func (c *Client) LinksSetChannelUtm(ctx context.Context, in LinksSetChannelUtmInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "links.setChannelUtm", in, &out, opts...)
+	return out, err
+}
+
+// LinksSetManyChannelUtm: Set the UTM template of many channels.
+func (c *Client) LinksSetManyChannelUtm(ctx context.Context, in LinksSetManyChannelUtmInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.setManyChannelUtm", in, &out, opts...)
 	return out, err
 }
 
@@ -8928,7 +9041,7 @@ func (c *Client) PostsSetRemote(ctx context.Context, in PostsSetRemoteInput, opt
 }
 
 // PostsValidate: Check a post against each channel's rules without saving it.
-func (c *Client) PostsValidate(ctx context.Context, in PostsValidateInput, opts ...CallOption) (any, error) {
+func (c *Client) PostsValidate(ctx context.Context, in *PostsValidateInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "posts.validate", in, &out, opts...)
 	return out, err
