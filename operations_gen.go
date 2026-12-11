@@ -256,6 +256,7 @@ var operations = map[string]operation{
 	"channels.disable":                     {"POST", "/channels/{id}/disable", nil},
 	"channels.enable":                      {"POST", "/channels/{id}/enable", nil},
 	"channels.fieldOptions":                {"GET", "/channels/{channelId}/options", []string{"field", "query", "settings"}},
+	"channels.fieldOptionsOf":              {"GET", "/channels/{channelId}/options/{field}", []string{"query", "settings"}},
 	"channels.fieldOptionsQuery":           {"POST", "/channels/{channelId}/options", nil},
 	"channels.get":                         {"GET", "/channels/{id}", nil},
 	"channels.impact":                      {"GET", "/channels/{id}/impact", nil},
@@ -304,6 +305,7 @@ var operations = map[string]operation{
 	"connections.inviteLink.list":          {"GET", "/channels/invites", nil},
 	"connections.inviteLink.revoke":        {"DELETE", "/channels/invites/{id}", nil},
 	"connections.reconnect":                {"POST", "/channels/{channelId}/reconnect", nil},
+	"connections.removeClient":             {"DELETE", "/channels/own-app/{provider}", nil},
 	"connections.setClient":                {"PUT", "/channels/own-app/{provider}", nil},
 	"connections.start":                    {"POST", "/channels/oauth/start", nil},
 	"connections.status":                   {"GET", "/channels/{channelId}/status", nil},
@@ -467,6 +469,7 @@ var operations = map[string]operation{
 	"links.addDomain":                      {"POST", "/links/domains", nil},
 	"links.connectShortener":               {"POST", "/links/shorteners", nil},
 	"links.create":                         {"POST", "/links", nil},
+	"links.domainSetup":                    {"GET", "/links/domains/{host}/setup", []string{"platform"}},
 	"links.list":                           {"GET", "/links", []string{"postId", "limit", "offset"}},
 	"links.remove":                         {"DELETE", "/links/{id}", nil},
 	"links.removeDomain":                   {"DELETE", "/links/domains/{host}", nil},
@@ -590,7 +593,7 @@ var operations = map[string]operation{
 	"posts.count":                          {"GET", "/posts/count", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue"}},
 	"posts.export":                         {"GET", "/posts/export", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue"}},
 	"posts.get":                            {"GET", "/posts/{id}", []string{"include"}},
-	"posts.list":                           {"GET", "/posts", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue", "cursor", "limit", "include"}},
+	"posts.list":                           {"GET", "/posts", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue", "cursor", "limit", "include", "sort", "order"}},
 	"posts.patch":                          {"PATCH", "/posts/{id}", nil},
 	"posts.preview":                        {"GET", "/posts/{id}/preview", nil},
 	"posts.remove":                         {"DELETE", "/posts/{id}", nil},
@@ -2216,6 +2219,14 @@ type ChannelsFieldOptionsInput struct {
 	Settings  map[string]any `json:"settings,omitempty"`
 }
 
+// ChannelsFieldOptionsOfInput is the input of channels.fieldOptionsOf: path, query and body fields in one struct.
+type ChannelsFieldOptionsOfInput struct {
+	ChannelID string         `json:"channelId"`
+	Field     string         `json:"field"`
+	Query     *string        `json:"query,omitempty"`
+	Settings  map[string]any `json:"settings,omitempty"`
+}
+
 // ChannelsFieldOptionsQueryInput is the input of channels.fieldOptionsQuery: path, query and body fields in one struct.
 type ChannelsFieldOptionsQueryInput struct {
 	ChannelID string         `json:"channelId"`
@@ -2456,11 +2467,17 @@ type ConnectionsReconnectInput struct {
 	ChannelID string `json:"channelId"`
 }
 
+// ConnectionsRemoveClientInput is the input of connections.removeClient: path, query and body fields in one struct.
+type ConnectionsRemoveClientInput struct {
+	Provider string `json:"provider"`
+}
+
 // ConnectionsSetClientInput is the input of connections.setClient: path, query and body fields in one struct.
 type ConnectionsSetClientInput struct {
-	Provider     string `json:"provider"`
-	ClientID     string `json:"clientId"`
-	ClientSecret string `json:"clientSecret"`
+	Provider      string  `json:"provider"`
+	ClientID      string  `json:"clientId"`
+	ClientSecret  *string `json:"clientSecret,omitempty"`
+	UploadsPerDay *int    `json:"uploadsPerDay,omitempty"`
 }
 
 // ConnectionsStartInput is the input of connections.start: path, query and body fields in one struct.
@@ -3333,7 +3350,8 @@ type LimitsChannelInput struct {
 
 // LinksAddDomainInput is the input of links.addDomain: path, query and body fields in one struct.
 type LinksAddDomainInput struct {
-	Host string `json:"host"`
+	Host       string  `json:"host"`
+	PathPrefix *string `json:"pathPrefix,omitempty"`
 }
 
 // LinksConnectShortenerInput is the input of links.connectShortener: path, query and body fields in one struct.
@@ -3349,6 +3367,12 @@ type LinksCreateInput struct {
 	Slug *string        `json:"slug,omitempty"`
 	URL  string         `json:"url"`
 	Utm  map[string]any `json:"utm,omitempty"`
+}
+
+// LinksDomainSetupInput is the input of links.domainSetup: path, query and body fields in one struct.
+type LinksDomainSetupInput struct {
+	Host     string  `json:"host"`
+	Platform *string `json:"platform,omitempty"` // one of: cloudflare, vercel, netlify, nextjs, nginx, apache, dns
 }
 
 // LinksListInput is the input of links.list: path, query and body fields in one struct.
@@ -4070,6 +4094,8 @@ type PostsListInput struct {
 	Cursor             *string  `json:"cursor,omitempty"`
 	Limit              *int     `json:"limit,omitempty"`
 	Include            any      `json:"include,omitempty"`
+	Sort               *string  `json:"sort,omitempty"`  // one of: createdAt, updatedAt, publishAt
+	Order              *string  `json:"order,omitempty"` // one of: asc, desc
 }
 
 // PostsPatchInput is the input of posts.patch: path, query and body fields in one struct.
@@ -6414,6 +6440,13 @@ func (c *Client) ChannelsFieldOptions(ctx context.Context, in ChannelsFieldOptio
 	return out, err
 }
 
+// ChannelsFieldOptionsOf: List the choices of one live settings field.
+func (c *Client) ChannelsFieldOptionsOf(ctx context.Context, in ChannelsFieldOptionsOfInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channels.fieldOptionsOf", in, &out, opts...)
+	return out, err
+}
+
 // ChannelsFieldOptionsQuery: List the choices of a live settings field, the form's values in the body.
 func (c *Client) ChannelsFieldOptionsQuery(ctx context.Context, in ChannelsFieldOptionsQueryInput, opts ...CallOption) (any, error) {
 	var out any
@@ -6747,6 +6780,13 @@ func (c *Client) ConnectionsInviteLinkRevoke(ctx context.Context, in Connections
 func (c *Client) ConnectionsReconnect(ctx context.Context, in ConnectionsReconnectInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "connections.reconnect", in, &out, opts...)
+	return out, err
+}
+
+// ConnectionsRemoveClient: Stop using the workspace's own app for a platform.
+func (c *Client) ConnectionsRemoveClient(ctx context.Context, in ConnectionsRemoveClientInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "connections.removeClient", in, &out, opts...)
 	return out, err
 }
 
@@ -7888,6 +7928,13 @@ func (c *Client) LinksConnectShortener(ctx context.Context, in LinksConnectShort
 func (c *Client) LinksCreate(ctx context.Context, in LinksCreateInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "links.create", in, &out, opts...)
+	return out, err
+}
+
+// LinksDomainSetup: How to set up a custom short-link domain.
+func (c *Client) LinksDomainSetup(ctx context.Context, in LinksDomainSetupInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.domainSetup", in, &out, opts...)
 	return out, err
 }
 
