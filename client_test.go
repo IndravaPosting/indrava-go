@@ -26,7 +26,7 @@ func newTestClient(t *testing.T, h http.HandlerFunc, opts ...Option) *Client {
 }
 
 func TestEveryOperationHasAMethod(t *testing.T) {
-	if len(operations) != 270 {
+	if len(operations) != 686 {
 		t.Fatalf("operations = %d", len(operations))
 	}
 }

@@ -5,276 +5,790 @@ package indrava
 import "context"
 
 var operations = map[string]operation{
-	"advocacy.leaderboard":          {"GET", "/advocacy/leaderboard", []string{"programId", "from", "to"}},
-	"advocacy.stories":              {"GET", "/advocacy/stories", []string{"programId", "status"}},
-	"advocacy.storySave":            {"POST", "/advocacy/stories", nil},
-	"agent.ask":                     {"POST", "/posts/assistant", nil},
-	"ai.generation":                 {"GET", "/media/generate/options", nil},
-	"ai.image":                      {"POST", "/media/generate/image", nil},
-	"ai.videoStart":                 {"POST", "/media/generate/video", nil},
-	"ai.videoStatus":                {"GET", "/media/generate/video/{id}", nil},
-	"aiTools.altText":               {"POST", "/ai/alt-text", nil},
-	"aiTools.check":                 {"POST", "/ai/check", nil},
-	"aiTools.draft":                 {"POST", "/ai/draft", nil},
-	"aiTools.hashtags":              {"POST", "/ai/hashtags", nil},
-	"aiTools.rewrite":               {"POST", "/ai/rewrite", nil},
-	"aiTools.score":                 {"POST", "/ai/score", nil},
-	"aiTools.transcribe":            {"POST", "/ai/transcribe", nil},
-	"aiTools.translate":             {"POST", "/ai/translate", nil},
-	"analytics.audience":            {"GET", "/analytics/channels/{id}/audience", nil},
-	"analytics.bestTime":            {"GET", "/analytics/best-time", []string{"from", "to", "timezone", "channelIds", "source"}},
-	"analytics.breakdowns":          {"GET", "/analytics/breakdowns", []string{"from", "to", "timezone", "channelIds", "source"}},
-	"analytics.channel":             {"GET", "/analytics/channels/{id}", []string{"days"}},
-	"analytics.channels":            {"GET", "/analytics/channels", []string{"from", "to", "timezone", "channelIds", "source"}},
-	"analytics.export":              {"GET", "/analytics/export", []string{"from", "to", "timezone", "channelIds", "source", "table", "format", "channelId", "days"}},
-	"analytics.lookup":              {"GET", "/analytics/posts/lookup", []string{"url"}},
-	"analytics.overview":            {"GET", "/analytics/overview", []string{"from", "to", "timezone", "channelIds", "source"}},
-	"analytics.syncExternal":        {"POST", "/analytics/sync-external", nil},
-	"analytics.tags":                {"GET", "/analytics/tags", []string{"from", "to", "timezone", "channelIds", "source"}},
-	"analytics.topPosts":            {"GET", "/analytics/posts", []string{"from", "to", "timezone", "channelIds", "source", "limit"}},
-	"analyticsPrefs.takeaways":      {"GET", "/analytics/takeaways", nil},
-	"approvals.decide":              {"POST", "/approvals/{postId}/decision", nil},
-	"approvals.decideMany":          {"POST", "/approvals/decisions", nil},
-	"approvals.list":                {"GET", "/approvals", []string{"status", "postId", "approverId", "clientId", "step"}},
-	"approvals.requestMany":         {"POST", "/posts/submissions", nil},
-	"approvals.submit":              {"POST", "/posts/{postId}/submit", nil},
-	"approvals.withdraw":            {"POST", "/posts/{postId}/withdraw", nil},
-	"automations.contacts":          {"GET", "/automations/contacts", []string{"q", "ruleId", "limit"}},
-	"automations.deletePublished":   {"DELETE", "/posts/{id}/published", nil},
-	"automations.editPublished":     {"PATCH", "/posts/{id}/published", nil},
-	"automations.followUps":         {"GET", "/automations/follow-ups", []string{"from", "to"}},
-	"automations.history":           {"GET", "/automations/history", []string{"ruleId", "status", "from", "to", "limit", "before"}},
-	"automations.list":              {"GET", "/automations", nil},
-	"automations.numbers":           {"GET", "/automations/numbers", nil},
-	"automations.postRanking":       {"GET", "/automations/posts", []string{"ruleId", "limit"}},
-	"automations.remove":            {"DELETE", "/automations/{id}", nil},
-	"automations.runs":              {"GET", "/automations/{ruleId}/runs", nil},
-	"automations.save":              {"POST", "/automations", nil},
-	"bio.list":                      {"GET", "/links/bio", nil},
-	"bio.stats":                     {"GET", "/links/bio/{id}/stats", []string{"from", "to"}},
-	"broadcasts.export":             {"GET", "/broadcasts/export", nil},
-	"broadcasts.groups.change":      {"POST", "/broadcasts/groups/{id}/members/change", nil},
-	"broadcasts.groups.list":        {"GET", "/broadcasts/groups", nil},
-	"broadcasts.groups.members":     {"PUT", "/broadcasts/groups/{id}/members", nil},
-	"broadcasts.groups.remove":      {"DELETE", "/broadcasts/groups/{id}", nil},
-	"broadcasts.groups.save":        {"POST", "/broadcasts/groups", nil},
-	"broadcasts.import":             {"POST", "/broadcasts/import", nil},
-	"broadcasts.messages.get":       {"GET", "/broadcasts/messages/{id}", nil},
-	"broadcasts.messages.list":      {"GET", "/broadcasts/messages", nil},
-	"broadcasts.messages.remove":    {"DELETE", "/broadcasts/messages/{id}", nil},
-	"broadcasts.messages.restore":   {"POST", "/broadcasts/messages/{id}/restore", nil},
-	"broadcasts.messages.save":      {"POST", "/broadcasts/messages", nil},
-	"broadcasts.messages.versions":  {"GET", "/broadcasts/messages/{id}/versions", nil},
-	"broadcasts.partners.export":    {"GET", "/broadcasts/partners/export", []string{"format", "groupId"}},
-	"broadcasts.partners.import":    {"POST", "/broadcasts/partners/import", nil},
-	"broadcasts.partners.list":      {"GET", "/broadcasts/partners", nil},
-	"broadcasts.partners.remove":    {"DELETE", "/broadcasts/partners/{id}", nil},
-	"broadcasts.partners.save":      {"POST", "/broadcasts/partners", nil},
-	"broadcasts.partners.test":      {"POST", "/broadcasts/partners/{id}/test", nil},
-	"broadcasts.posts.deleteAll":    {"DELETE", "/broadcasts/posts/{postId}", nil},
-	"broadcasts.posts.editAll":      {"POST", "/broadcasts/posts/{postId}/edit-all", nil},
-	"broadcasts.posts.retryFailed":  {"POST", "/broadcasts/posts/{postId}/retry-failed", nil},
-	"broadcasts.preview":            {"POST", "/broadcasts/preview", nil},
-	"broadcasts.sends.list":         {"GET", "/broadcasts/sends", []string{"postId", "partnerId", "status", "limit"}},
-	"broadcasts.settings.get":       {"GET", "/broadcasts/settings", nil},
-	"broadcasts.settings.save":      {"PUT", "/broadcasts/settings", nil},
-	"broadcasts.webhooks.add":       {"POST", "/broadcasts/webhooks", nil},
-	"broadcasts.webhooks.list":      {"GET", "/broadcasts/webhooks", nil},
-	"broadcasts.webhooks.remove":    {"DELETE", "/broadcasts/webhooks/{id}", nil},
-	"broadcasts.webhooks.test":      {"POST", "/broadcasts/webhooks/{id}/test", nil},
-	"broadcasts.webhooks.update":    {"PATCH", "/broadcasts/webhooks/{id}", nil},
-	"bulk.export":                   {"GET", "/posts/export/plan", []string{"format", "timezone", "status", "from", "to", "channelIds", "clientId", "tagId"}},
-	"bulk.import":                   {"POST", "/posts/import", nil},
-	"bulk.template":                 {"GET", "/posts/import/template", []string{"format"}},
-	"channelSets.list":              {"GET", "/sets", nil},
-	"channelSets.remove":            {"DELETE", "/sets/{id}", nil},
-	"channelSets.save":              {"POST", "/sets", nil},
-	"channels.connect":              {"POST", "/channels/connect", nil},
-	"channels.disable":              {"POST", "/channels/{id}/disable", nil},
-	"channels.enable":               {"POST", "/channels/{id}/enable", nil},
-	"channels.fieldOptions":         {"GET", "/channels/{channelId}/options", []string{"field", "query", "settings"}},
-	"channels.get":                  {"GET", "/channels/{id}", nil},
-	"channels.impact":               {"GET", "/channels/{id}/impact", nil},
-	"channels.list":                 {"GET", "/channels", []string{"clientId"}},
-	"channels.providers":            {"GET", "/channels/providers", nil},
-	"channels.remove":               {"DELETE", "/channels/{id}", nil},
-	"channels.rename":               {"PATCH", "/channels/{id}", nil},
-	"channels.setPreferences":       {"PUT", "/channels/{id}/preferences", nil},
-	"channels.updateCredentials":    {"PUT", "/channels/{id}/credentials", nil},
-	"clients.list":                  {"GET", "/clients", nil},
-	"comments.add":                  {"POST", "/posts/{postId}/comments", nil},
-	"comments.edit":                 {"PATCH", "/posts/comments/{id}", nil},
-	"comments.list":                 {"GET", "/posts/{postId}/comments", nil},
-	"comments.remove":               {"DELETE", "/posts/comments/{id}", nil},
-	"comments.reply":                {"POST", "/posts/comments/{id}/replies", nil},
-	"comments.resolve":              {"POST", "/posts/comments/{id}/resolve", nil},
-	"comments.suggestion":           {"POST", "/posts/comments/{id}/suggestion", nil},
-	"competitors.add":               {"POST", "/competitors", nil},
-	"competitors.list":              {"GET", "/competitors", nil},
-	"connections.complete":          {"POST", "/channels/oauth/complete", nil},
-	"connections.inviteLink.create": {"POST", "/channels/invites", nil},
-	"connections.inviteLink.list":   {"GET", "/channels/invites", nil},
-	"connections.inviteLink.revoke": {"DELETE", "/channels/invites/{id}", nil},
-	"connections.reconnect":         {"POST", "/channels/{channelId}/reconnect", nil},
-	"connections.start":             {"POST", "/channels/oauth/start", nil},
-	"connections.status":            {"GET", "/channels/{channelId}/status", nil},
-	"designs.render":                {"POST", "/designs/render", nil},
-	"designs.renderStatus":          {"GET", "/designs/render/{id}", nil},
-	"designs.templates.list":        {"GET", "/designs/templates", nil},
-	"embed.tenants.addMember":       {"POST", "/embed/tenants/{externalId}/members", nil},
-	"embed.tenants.branding":        {"GET", "/embed/tenants/{externalId}/branding", nil},
-	"embed.tenants.channels":        {"GET", "/embed/tenants/{externalId}/channels", nil},
-	"embed.tenants.connectUrl":      {"POST", "/embed/tenants/{externalId}/connect", nil},
-	"embed.tenants.create":          {"POST", "/embed/tenants", nil},
-	"embed.tenants.credits":         {"GET", "/embed/tenants/{externalId}/credits", nil},
-	"embed.tenants.list":            {"GET", "/embed/tenants", nil},
-	"embed.tenants.members":         {"GET", "/embed/tenants/{externalId}/members", nil},
-	"embed.tenants.plan":            {"GET", "/embed/tenants/{externalId}/plan", nil},
-	"embed.tenants.remove":          {"DELETE", "/embed/tenants/{externalId}", nil},
-	"embed.tenants.removeChannel":   {"DELETE", "/embed/tenants/{externalId}/channels/{channelId}", nil},
-	"embed.tenants.removeMember":    {"DELETE", "/embed/tenants/{externalId}/members/{userId}", nil},
-	"embed.tenants.rotateKey":       {"POST", "/embed/tenants/{externalId}/key", nil},
-	"embed.tenants.setBranding":     {"PUT", "/embed/tenants/{externalId}/branding", nil},
-	"embed.tenants.setMemberRole":   {"PATCH", "/embed/tenants/{externalId}/members/{userId}", nil},
-	"embed.tenants.setPlan":         {"PUT", "/embed/tenants/{externalId}/plan", nil},
-	"feeds.articles":                {"GET", "/feeds/{id}/articles", []string{"search", "posted", "limit", "offset"}},
-	"feeds.list":                    {"GET", "/feeds", nil},
-	"feeds.preview":                 {"GET", "/feeds/preview", []string{"url", "template"}},
-	"feeds.remove":                  {"DELETE", "/feeds/{id}", nil},
-	"feeds.save":                    {"POST", "/feeds", nil},
-	"feeds.sync":                    {"POST", "/feeds/{id}/sync", nil},
-	"ideas.create":                  {"POST", "/ideas", nil},
-	"ideas.list":                    {"GET", "/ideas", []string{"groupId", "search", "used", "tag", "cursor", "limit"}},
-	"inbox.answer":                  {"PUT", "/inbox/{id}/answer", nil},
-	"inbox.assign":                  {"POST", "/inbox/assign", nil},
-	"inbox.labelMany":               {"POST", "/inbox/labels/apply", nil},
-	"inbox.labels.list":             {"GET", "/inbox/labels", nil},
-	"inbox.list":                    {"GET", "/inbox", []string{"state", "channelId", "clientId", "postId", "assignee", "q", "match", "filters", "sort", "cursor", "limit"}},
-	"inbox.moderate":                {"POST", "/inbox/moderate", nil},
-	"inbox.reply":                   {"POST", "/inbox/{id}/reply", nil},
-	"inbox.reviews":                 {"GET", "/inbox/reviews", []string{"rating", "answered", "cursor", "limit"}},
-	"inbox.savedReplies.list":       {"GET", "/inbox/saved-replies", []string{"q", "collection", "tag", "clientId"}},
-	"inbox.setState":                {"POST", "/inbox/state", nil},
-	"inbox.thread":                  {"GET", "/inbox/{id}", nil},
-	"inboxIntel.stats":              {"GET", "/analytics/inbox", []string{"from", "to", "channelId", "clientId", "timezone"}},
-	"info.me":                       {"GET", "/me", nil},
-	"info.postAnalytics":            {"GET", "/analytics/posts/{id}", nil},
-	"limits.channel":                {"GET", "/channels/{id}/limits", nil},
-	"links.create":                  {"POST", "/links", nil},
-	"links.list":                    {"GET", "/links", []string{"postId", "limit", "offset"}},
-	"links.remove":                  {"DELETE", "/links/{id}", nil},
-	"links.stats":                   {"GET", "/links/stats", []string{"id", "from", "to"}},
-	"lookup.profile":                {"GET", "/lookup/profile", []string{"network", "handle", "clientId"}},
-	"media.get":                     {"GET", "/media/{id}", nil},
-	"media.importUrl":               {"POST", "/media/import", nil},
-	"media.list":                    {"GET", "/media", []string{"search", "kind", "cursor", "limit", "folderId", "labelId", "starred", "used", "clientId", "submitted"}},
-	"media.remove":                  {"DELETE", "/media/{id}", nil},
-	"media.update":                  {"PATCH", "/media/{id}", nil},
-	"mediaJobs.adjust":              {"POST", "/media/{id}/adjust", nil},
-	"mediaJobs.clip":                {"POST", "/media/{id}/clips", nil},
-	"mediaJobs.clips":               {"GET", "/media/{id}/clips", nil},
-	"mediaJobs.clipsFromUrl":        {"POST", "/media/clips-from-url", nil},
-	"mediaJobs.editVideo":           {"POST", "/media/edit", nil},
-	"mediaJobs.job":                 {"GET", "/media/jobs/{id}", nil},
-	"mediaJobs.setThumbnail":        {"POST", "/media/{id}/thumbnail", nil},
-	"mediaJobs.slideshow":           {"POST", "/media/slideshow", nil},
-	"mediaJobs.status":              {"GET", "/media/{id}/status", nil},
-	"mediaOrganise.files.move":      {"POST", "/media/move", nil},
-	"mediaOrganise.files.usedBy":    {"GET", "/media/{id}/usage", nil},
-	"mediaOrganise.folders.create":  {"POST", "/media/folders", nil},
-	"mediaOrganise.folders.list":    {"GET", "/media/folders", nil},
-	"mediaOrganise.folders.remove":  {"DELETE", "/media/folders/{id}", nil},
-	"mediaOrganise.folders.update":  {"PATCH", "/media/folders/{id}", nil},
-	"mediaOrganise.labels.apply":    {"POST", "/media/labels/apply", nil},
-	"mediaOrganise.labels.list":     {"GET", "/media/labels", nil},
-	"mediaOrganise.labels.remove":   {"DELETE", "/media/labels/{id}", nil},
-	"mediaOrganise.labels.save":     {"POST", "/media/labels", nil},
-	"members.list":                  {"GET", "/members", nil},
-	"mentions.search":               {"GET", "/channels/{channelId}/mentions", []string{"query"}},
-	"notifications.clear":           {"POST", "/notifications/clear", nil},
-	"notifications.feed":            {"GET", "/notifications", []string{"limit", "before", "category", "severity", "read", "from", "to"}},
-	"notifications.markRead":        {"POST", "/notifications/read", nil},
-	"pause.get":                     {"GET", "/publishing/pause", nil},
-	"pause.pause":                   {"POST", "/publishing/pause", nil},
-	"pause.resume":                  {"POST", "/publishing/resume", nil},
-	"postHistory.activity":          {"GET", "/posts/{postId}/activity", nil},
-	"postHistory.trash.list":        {"GET", "/posts/trash", nil},
-	"postHistory.trash.purge":       {"DELETE", "/posts/trash/{id}", nil},
-	"postHistory.trash.restore":     {"POST", "/posts/trash/{id}/restore", nil},
-	"postHistory.versions.list":     {"GET", "/posts/{postId}/versions", nil},
-	"postHistory.versions.restore":  {"POST", "/posts/{postId}/versions/{id}/restore", nil},
-	"postNotes.get":                 {"GET", "/posts/{id}/notes", nil},
-	"postNotes.save":                {"PUT", "/posts/{id}/notes", nil},
-	"postRules.get":                 {"GET", "/posts/rules", nil},
-	"postRules.setValues":           {"PUT", "/posts/{postId}/fields", nil},
-	"postStats.get":                 {"GET", "/analytics/posts/{postId}/history", []string{"days"}},
-	"postTags.add":                  {"POST", "/tags/{tagId}/posts", nil},
-	"posts.bulk":                    {"POST", "/posts/bulk", nil},
-	"posts.copy":                    {"POST", "/posts/{id}/copy", nil},
-	"posts.count":                   {"GET", "/posts/count", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue"}},
-	"posts.export":                  {"GET", "/posts/export", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue"}},
-	"posts.get":                     {"GET", "/posts/{id}", nil},
-	"posts.list":                    {"GET", "/posts", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue", "cursor", "limit"}},
-	"posts.patch":                   {"PATCH", "/posts/{id}", nil},
-	"posts.remove":                  {"DELETE", "/posts/{id}", nil},
-	"posts.reschedule":              {"POST", "/posts/{id}/reschedule", nil},
-	"posts.retry":                   {"POST", "/posts/{id}/retry", nil},
-	"posts.save":                    {"POST", "/posts", nil},
-	"posts.setRemote":               {"PUT", "/posts/{id}/remote", nil},
-	"posts.validate":                {"POST", "/posts/validate", nil},
-	"queue.bestTimes":               {"GET", "/slots/best-times", []string{"channelId", "goal", "days", "perDay"}},
-	"queue.categories":              {"GET", "/slots/categories", nil},
-	"queue.duplicate":               {"POST", "/slots/{channelId}/duplicate", nil},
-	"queue.move":                    {"POST", "/slots/{channelId}/move", nil},
-	"queue.order":                   {"GET", "/slots/{channelId}/queue", []string{"tagId"}},
-	"queue.pauseCategory":           {"POST", "/slots/categories/pause", nil},
-	"queue.recommend":               {"POST", "/slots/{channelId}/recommended", nil},
-	"queue.setGoal":                 {"POST", "/slots/goals", nil},
-	"queue.setZone":                 {"PUT", "/slots/{channelId}/timezone", nil},
-	"queue.shuffle":                 {"POST", "/slots/{channelId}/shuffle", nil},
-	"queue.status":                  {"GET", "/slots/queue", []string{"channelIds"}},
-	"recurring.create":              {"POST", "/posts/series", nil},
-	"recurring.list":                {"GET", "/posts/series", nil},
-	"recurring.remove":              {"DELETE", "/posts/series/{id}", nil},
-	"recurring.update":              {"PUT", "/posts/series/{id}", nil},
-	"reports.generate":              {"POST", "/reports/{id}/generate", nil},
-	"reports.list":                  {"GET", "/reports", nil},
-	"reports.runs":                  {"GET", "/reports/runs", []string{"reportId"}},
-	"reviewLinks.create":            {"POST", "/posts/review-links", nil},
-	"reviewLinks.list":              {"GET", "/posts/review-links", nil},
-	"reviewLinks.revoke":            {"DELETE", "/posts/review-links/{id}", nil},
-	"setTemplates.list":             {"GET", "/sets/templates", nil},
-	"setTemplates.save":             {"POST", "/sets/templates", nil},
-	"signatures.list":               {"GET", "/signatures", nil},
-	"signatures.remove":             {"DELETE", "/signatures/{id}", nil},
-	"signatures.save":               {"POST", "/signatures", nil},
-	"slots.enqueue":                 {"POST", "/posts/{postId}/enqueue", nil},
-	"slots.list":                    {"GET", "/slots", nil},
-	"slots.preview":                 {"GET", "/slots/preview", []string{"channelIds", "count"}},
-	"slots.set":                     {"PUT", "/slots/{channelId}", nil},
-	"snippets.list":                 {"GET", "/signatures/snippets", []string{"kind"}},
-	"snippets.remove":               {"DELETE", "/signatures/snippets/{id}", nil},
-	"snippets.save":                 {"POST", "/signatures/snippets", nil},
-	"tags.list":                     {"GET", "/tags", nil},
-	"tags.remove":                   {"DELETE", "/tags/{id}", nil},
-	"tags.save":                     {"POST", "/tags", nil},
-	"tasks.assignMany":              {"POST", "/posts/tasks", nil},
-	"tasks.create":                  {"POST", "/posts/{postId}/tasks", nil},
-	"tasks.forPost":                 {"GET", "/posts/{postId}/tasks", nil},
-	"tasks.remove":                  {"DELETE", "/posts/tasks/{id}", nil},
-	"tasks.update":                  {"PATCH", "/posts/tasks/{id}", nil},
-	"usage.get":                     {"GET", "/usage", nil},
-	"watermarks.apply":              {"POST", "/media/{id}/watermark", nil},
-	"watermarks.list":               {"GET", "/media/watermarks", nil},
-	"webhooks.create":               {"POST", "/webhooks", nil},
-	"webhooks.deliveries":           {"GET", "/webhooks/{id}/deliveries", []string{"status", "limit", "cursor"}},
-	"webhooks.get":                  {"GET", "/webhooks/{id}", nil},
-	"webhooks.list":                 {"GET", "/webhooks", nil},
-	"webhooks.redeliver":            {"POST", "/webhooks/{id}/deliveries/{deliveryId}/redeliver", nil},
-	"webhooks.remove":               {"DELETE", "/webhooks/{id}", nil},
-	"webhooks.rotateSecret":         {"POST", "/webhooks/{id}/rotate-secret", nil},
-	"webhooks.test":                 {"POST", "/webhooks/{id}/test", nil},
-	"webhooks.update":               {"PATCH", "/webhooks/{id}", nil},
+	"access.assign":                        {"PUT", "/settings/access/members/{userId}", nil},
+	"access.forChannel":                    {"GET", "/channels/{id}/access", nil},
+	"access.overview":                      {"GET", "/settings/access", nil},
+	"access.removeRole":                    {"DELETE", "/settings/access/roles/{id}", nil},
+	"access.saveRole":                      {"POST", "/settings/access/roles", nil},
+	"access.setChannel":                    {"PUT", "/settings/access/members/{userId}/channels/{channelId}", nil},
+	"advocacy.advocateAdd":                 {"POST", "/advocacy/advocates", nil},
+	"advocacy.advocateAddMember":           {"POST", "/advocacy/advocates/member", nil},
+	"advocacy.advocateInvite":              {"POST", "/advocacy/advocates/{id}/invite", nil},
+	"advocacy.advocateLink":                {"POST", "/advocacy/advocates/{id}/link", nil},
+	"advocacy.advocateRemove":              {"DELETE", "/advocacy/advocates/{id}", nil},
+	"advocacy.advocateReport":              {"GET", "/advocacy/advocates/{advocateId}/report", []string{"programId", "from", "to"}},
+	"advocacy.advocateRevoke":              {"POST", "/advocacy/advocates/{id}/revoke", nil},
+	"advocacy.advocateUpdate":              {"PATCH", "/advocacy/advocates/{id}", nil},
+	"advocacy.advocates":                   {"GET", "/advocacy/advocates", []string{"programId"}},
+	"advocacy.feedRun":                     {"POST", "/advocacy/programs/{programId}/feed/run", nil},
+	"advocacy.fromPost":                    {"POST", "/advocacy/stories/from-post", nil},
+	"advocacy.leaderboard":                 {"GET", "/advocacy/leaderboard", []string{"programId", "from", "to"}},
+	"advocacy.programRemove":               {"DELETE", "/advocacy/programs/{id}", nil},
+	"advocacy.programSave":                 {"POST", "/advocacy/programs", nil},
+	"advocacy.programs":                    {"GET", "/advocacy/programs", nil},
+	"advocacy.report":                      {"GET", "/advocacy/report", []string{"programId", "from", "to"}},
+	"advocacy.reportCsv":                   {"GET", "/advocacy/report/csv", []string{"programId", "from", "to"}},
+	"advocacy.schedule":                    {"POST", "/advocacy/stories/{storyId}/schedule", nil},
+	"advocacy.stories":                     {"GET", "/advocacy/stories", []string{"programId", "status"}},
+	"advocacy.storyRemove":                 {"DELETE", "/advocacy/stories/{id}", nil},
+	"advocacy.storySave":                   {"POST", "/advocacy/stories", nil},
+	"advocacy.storyStatus":                 {"POST", "/advocacy/stories/{id}/status", nil},
+	"advocacy.suggestionDecide":            {"POST", "/advocacy/suggestions/{id}/decision", nil},
+	"advocacy.suggestions":                 {"GET", "/advocacy/suggestions", []string{"programId", "status"}},
+	"advocacy.topicRemove":                 {"DELETE", "/advocacy/topics/{id}", nil},
+	"advocacy.topicSave":                   {"POST", "/advocacy/topics", nil},
+	"advocacy.topics":                      {"GET", "/advocacy/topics", []string{"programId"}},
+	"agent.ask":                            {"POST", "/posts/assistant", nil},
+	"ai.check":                             {"POST", "/posts/check", nil},
+	"ai.disclosure":                        {"GET", "/ai/disclosure", nil},
+	"ai.draft":                             {"POST", "/ai/channel-drafts", nil},
+	"ai.generation":                        {"GET", "/media/generate/options", nil},
+	"ai.image":                             {"POST", "/media/generate/image", nil},
+	"ai.rewrite":                           {"POST", "/ai/rewrite-action", nil},
+	"ai.split":                             {"POST", "/posts/split", nil},
+	"ai.status":                            {"GET", "/ai/status", nil},
+	"ai.videoStart":                        {"POST", "/media/generate/video", nil},
+	"ai.videoStatus":                       {"GET", "/media/generate/video/{id}", nil},
+	"ai.voice.get":                         {"GET", "/ai/voice", []string{"channelId"}},
+	"ai.voice.regenerate":                  {"POST", "/ai/voice/regenerate", nil},
+	"ai.voice.save":                        {"PUT", "/ai/voice", nil},
+	"aiTools.altText":                      {"POST", "/ai/alt-text", nil},
+	"aiTools.check":                        {"POST", "/ai/check", nil},
+	"aiTools.draft":                        {"POST", "/ai/draft", nil},
+	"aiTools.hashtags":                     {"POST", "/ai/hashtags", nil},
+	"aiTools.rewrite":                      {"POST", "/ai/rewrite", nil},
+	"aiTools.score":                        {"POST", "/ai/score", nil},
+	"aiTools.transcribe":                   {"POST", "/ai/transcribe", nil},
+	"aiTools.translate":                    {"POST", "/ai/translate", nil},
+	"aiWriting.autofill.get":               {"GET", "/ai/autofill/{channelId}", nil},
+	"aiWriting.autofill.run":               {"POST", "/ai/autofill/{channelId}/run", nil},
+	"aiWriting.autofill.set":               {"PUT", "/ai/autofill/{channelId}", nil},
+	"aiWriting.batch":                      {"POST", "/ai/batch", nil},
+	"aiWriting.catalogue":                  {"GET", "/ai/catalogue", nil},
+	"aiWriting.command":                    {"POST", "/ai/command", nil},
+	"aiWriting.extract.file":               {"POST", "/ai/extract/file", nil},
+	"aiWriting.extract.url":                {"POST", "/ai/extract/url", nil},
+	"aiWriting.hooks.check":                {"POST", "/ai/hooks/check", nil},
+	"aiWriting.hooks.run":                  {"POST", "/ai/hooks", nil},
+	"aiWriting.instructions.list":          {"GET", "/ai/instructions", nil},
+	"aiWriting.instructions.set":           {"PUT", "/ai/instructions", nil},
+	"aiWriting.ownKey.get":                 {"GET", "/settings/ai-key", nil},
+	"aiWriting.ownKey.remove":              {"DELETE", "/settings/ai-key", nil},
+	"aiWriting.ownKey.save":                {"PUT", "/settings/ai-key", nil},
+	"aiWriting.predict":                    {"POST", "/ai/predict", nil},
+	"aiWriting.prompts.list":               {"GET", "/ai/prompts", nil},
+	"aiWriting.prompts.remove":             {"DELETE", "/ai/prompts/{id}", nil},
+	"aiWriting.prompts.save":               {"POST", "/ai/prompts", nil},
+	"aiWriting.saveDrafts":                 {"POST", "/ai/drafts", nil},
+	"aiWriting.spintax":                    {"POST", "/ai/spintax", nil},
+	"aiWriting.strategy.drafts":            {"POST", "/ai/strategy/drafts", nil},
+	"aiWriting.strategy.propose":           {"POST", "/ai/strategy", nil},
+	"aiWriting.translate":                  {"POST", "/ai/translations", nil},
+	"aiWriting.versions":                   {"POST", "/ai/versions", nil},
+	"aiWriting.voiceLearning.feedback":     {"POST", "/ai/voice/feedback", nil},
+	"aiWriting.voiceLearning.fromPosts":    {"POST", "/ai/voice/learn", nil},
+	"aiWriting.voiceLearning.fromPostsNow": {"POST", "/ai/voice/learn-now", nil},
+	"aiWriting.voiceLearning.fromWebsite":  {"POST", "/ai/voice/learn-website", nil},
+	"analytics.allPosts":                   {"GET", "/analytics/all-posts", []string{"from", "to", "timezone", "channelIds", "source"}},
+	"analytics.audience":                   {"GET", "/analytics/channels/{id}/audience", nil},
+	"analytics.bestTime":                   {"GET", "/analytics/best-time", []string{"from", "to", "timezone", "channelIds", "source"}},
+	"analytics.breakdowns":                 {"GET", "/analytics/breakdowns", []string{"from", "to", "timezone", "channelIds", "source"}},
+	"analytics.channel":                    {"GET", "/analytics/channels/{id}", []string{"days"}},
+	"analytics.channels":                   {"GET", "/analytics/channels", []string{"from", "to", "timezone", "channelIds", "source"}},
+	"analytics.export":                     {"GET", "/analytics/export", []string{"from", "to", "timezone", "channelIds", "source", "table", "format", "channelId", "days"}},
+	"analytics.lookup":                     {"GET", "/analytics/posts/lookup", []string{"url"}},
+	"analytics.overview":                   {"GET", "/analytics/overview", []string{"from", "to", "timezone", "channelIds", "source"}},
+	"analytics.platforms":                  {"GET", "/analytics/platforms", nil},
+	"analytics.postTotals":                 {"GET", "/analytics/post-totals", nil},
+	"analytics.postsLatest":                {"GET", "/analytics/posts/latest", []string{"postIds"}},
+	"analytics.report":                     {"GET", "/analytics/report", []string{"from", "to", "timezone", "channelIds", "source"}},
+	"analytics.syncExternal":               {"POST", "/analytics/sync-external", nil},
+	"analytics.syncStatus":                 {"GET", "/analytics/sync-status", nil},
+	"analytics.tags":                       {"GET", "/analytics/tags", []string{"from", "to", "timezone", "channelIds", "source"}},
+	"analytics.topPosts":                   {"GET", "/analytics/posts", []string{"from", "to", "timezone", "channelIds", "source", "limit"}},
+	"analyticsPrefs.addAnnotation":         {"POST", "/analytics/annotations", nil},
+	"analyticsPrefs.annotations":           {"GET", "/analytics/annotations", []string{"from", "to", "channelId"}},
+	"analyticsPrefs.goals":                 {"GET", "/analytics/goals", nil},
+	"analyticsPrefs.metricSet":             {"GET", "/analytics/metric-set", nil},
+	"analyticsPrefs.refreshTakeaway":       {"POST", "/analytics/takeaways/{channelId}/refresh", nil},
+	"analyticsPrefs.removeAnnotation":      {"DELETE", "/analytics/annotations/{id}", nil},
+	"analyticsPrefs.removeGoal":            {"DELETE", "/settings/analytics-goals/{metric}", nil},
+	"analyticsPrefs.saveMetricSet":         {"PUT", "/analytics/metric-set", nil},
+	"analyticsPrefs.setGoal":               {"PUT", "/settings/analytics-goals", nil},
+	"analyticsPrefs.takeaways":             {"GET", "/analytics/takeaways", nil},
+	"approvals.decide":                     {"POST", "/approvals/{postId}/decision", nil},
+	"approvals.decideMany":                 {"POST", "/approvals/decisions", nil},
+	"approvals.list":                       {"GET", "/approvals", []string{"status", "postId", "approverId", "clientId", "step"}},
+	"approvals.recordElsewhere":            {"POST", "/settings/approvals/record", nil},
+	"approvals.requestMany":                {"POST", "/posts/submissions", nil},
+	"approvals.settings.get":               {"GET", "/settings/approvals", []string{"clientId"}},
+	"approvals.settings.set":               {"PUT", "/settings/approvals", nil},
+	"approvals.submit":                     {"POST", "/posts/{postId}/submit", nil},
+	"approvals.withdraw":                   {"POST", "/posts/{postId}/withdraw", nil},
+	"approvals.workflows.list":             {"GET", "/settings/approvals/workflows", nil},
+	"approvals.workflows.remove":           {"DELETE", "/settings/approvals/workflows/{id}", nil},
+	"approvals.workflows.save":             {"POST", "/settings/approvals/workflows", nil},
+	"audit.actions":                        {"GET", "/settings/audit/actions", nil},
+	"audit.list":                           {"GET", "/settings/audit", []string{"actorId", "action", "cursor"}},
+	"automations.commentProviders":         {"GET", "/automations/comment-providers", nil},
+	"automations.contacts":                 {"GET", "/automations/contacts", []string{"q", "ruleId", "limit"}},
+	"automations.contactsCsv":              {"GET", "/automations/contacts/csv", []string{"q", "ruleId"}},
+	"automations.defaults":                 {"GET", "/automations/defaults", nil},
+	"automations.deletePublished":          {"DELETE", "/posts/{id}/published", nil},
+	"automations.editPublished":            {"PATCH", "/posts/{id}/published", nil},
+	"automations.followUps":                {"GET", "/automations/follow-ups", []string{"from", "to"}},
+	"automations.forPost":                  {"GET", "/automations/posts/{postId}", nil},
+	"automations.history":                  {"GET", "/automations/history", []string{"ruleId", "status", "from", "to", "limit", "before"}},
+	"automations.jobsForPost":              {"GET", "/automations/posts/{postId}/jobs", nil},
+	"automations.list":                     {"GET", "/automations", nil},
+	"automations.numbers":                  {"GET", "/automations/numbers", nil},
+	"automations.pick":                     {"POST", "/automations/{ruleId}/posts", nil},
+	"automations.postRanking":              {"GET", "/automations/posts", []string{"ruleId", "limit"}},
+	"automations.recap":                    {"GET", "/automations/{ruleId}/recap", nil},
+	"automations.remove":                   {"DELETE", "/automations/{id}", nil},
+	"automations.reorder":                  {"POST", "/automations/order", nil},
+	"automations.repostProviders":          {"GET", "/automations/repost-providers", nil},
+	"automations.runs":                     {"GET", "/automations/{ruleId}/runs", nil},
+	"automations.save":                     {"POST", "/automations", nil},
+	"automations.saveRule":                 {"POST", "/automations/rules", nil},
+	"automations.setDefaults":              {"PUT", "/automations/defaults/{channelId}", nil},
+	"automations.templates":                {"GET", "/automations/templates", nil},
+	"automations.test":                     {"POST", "/automations/test", nil},
+	"automations.usage":                    {"GET", "/automations/usage", nil},
+	"billing.invoices":                     {"GET", "/settings/billing/invoices", nil},
+	"billing.preview":                      {"GET", "/settings/billing/preview", []string{"plan", "interval"}},
+	"billing.retention":                    {"GET", "/settings/billing/retention", nil},
+	"billing.status":                       {"GET", "/usage/billing", nil},
+	"bio.clone":                            {"POST", "/links/bio/{id}/clone", nil},
+	"bio.importLinktree":                   {"POST", "/links/bio/import-linktree", nil},
+	"bio.importPosts":                      {"POST", "/links/bio/import-posts", nil},
+	"bio.list":                             {"GET", "/links/bio", nil},
+	"bio.postLinks":                        {"GET", "/links/bio/posts/{postId}", nil},
+	"bio.preview":                          {"POST", "/links/bio/preview", nil},
+	"bio.remove":                           {"DELETE", "/links/bio/{id}", nil},
+	"bio.removeSignup":                     {"DELETE", "/links/bio/signups/{id}", nil},
+	"bio.save":                             {"POST", "/links/bio", nil},
+	"bio.setPostLinks":                     {"PUT", "/links/bio/posts/{postId}", nil},
+	"bio.signups":                          {"GET", "/links/bio/{id}/signups", []string{"limit", "offset"}},
+	"bio.signupsCsv":                       {"GET", "/links/bio/{id}/signups.csv", nil},
+	"bio.stats":                            {"GET", "/links/bio/{id}/stats", []string{"from", "to"}},
+	"bio.statsCsv":                         {"GET", "/links/bio/{id}/stats.csv", []string{"from", "to"}},
+	"board.assign":                         {"POST", "/posts/board/assignee", nil},
+	"board.assignments":                    {"GET", "/posts/board/assignments", []string{"postIds"}},
+	"board.freeSlots":                      {"GET", "/slots/{channelId}/free", []string{"count", "except"}},
+	"board.grid":                           {"GET", "/posts/board/grid/{channelId}", []string{"limit"}},
+	"board.setStage":                       {"POST", "/posts/board/stage", nil},
+	"board.stageRemove":                    {"DELETE", "/settings/board-stages/{id}", nil},
+	"board.stageReorder":                   {"PUT", "/settings/board-stages/order", nil},
+	"board.stageSave":                      {"POST", "/settings/board-stages", nil},
+	"board.stages":                         {"GET", "/posts/board/stages", nil},
+	"brandKit.get":                         {"GET", "/designs/brand-kit", []string{"clientId"}},
+	"brandKit.reset":                       {"DELETE", "/settings/brand-kit", nil},
+	"brandKit.save":                        {"PUT", "/settings/brand-kit", nil},
+	"branding.clear":                       {"DELETE", "/settings/branding", nil},
+	"branding.get":                         {"GET", "/settings/branding/current", nil},
+	"branding.save":                        {"PUT", "/settings/branding", nil},
+	"branding.settings":                    {"GET", "/settings/branding", []string{"clientId"}},
+	"broadcasts.campaigns.history":         {"GET", "/broadcasts/campaigns/{campaignId}/history", nil},
+	"broadcasts.campaigns.list":            {"GET", "/broadcasts/campaigns", nil},
+	"broadcasts.campaigns.remove":          {"DELETE", "/broadcasts/campaigns/{id}", nil},
+	"broadcasts.campaigns.save":            {"POST", "/broadcasts/campaigns", nil},
+	"broadcasts.export":                    {"GET", "/broadcasts/export", nil},
+	"broadcasts.groups.change":             {"POST", "/broadcasts/groups/{id}/members/change", nil},
+	"broadcasts.groups.list":               {"GET", "/broadcasts/groups", nil},
+	"broadcasts.groups.members":            {"PUT", "/broadcasts/groups/{id}/members", nil},
+	"broadcasts.groups.patch":              {"PATCH", "/broadcasts/groups/{id}", nil},
+	"broadcasts.groups.remove":             {"DELETE", "/broadcasts/groups/{id}", nil},
+	"broadcasts.groups.save":               {"POST", "/broadcasts/groups", nil},
+	"broadcasts.import":                    {"POST", "/broadcasts/import", nil},
+	"broadcasts.messages.get":              {"GET", "/broadcasts/messages/{id}", nil},
+	"broadcasts.messages.list":             {"GET", "/broadcasts/messages", nil},
+	"broadcasts.messages.remove":           {"DELETE", "/broadcasts/messages/{id}", nil},
+	"broadcasts.messages.restore":          {"POST", "/broadcasts/messages/{id}/restore", nil},
+	"broadcasts.messages.save":             {"POST", "/broadcasts/messages", nil},
+	"broadcasts.messages.versions":         {"GET", "/broadcasts/messages/{id}/versions", nil},
+	"broadcasts.partners.bulk":             {"POST", "/broadcasts/partners/bulk", nil},
+	"broadcasts.partners.check":            {"POST", "/broadcasts/partners/check", nil},
+	"broadcasts.partners.export":           {"GET", "/broadcasts/partners/export", []string{"format", "groupId"}},
+	"broadcasts.partners.import":           {"POST", "/broadcasts/partners/import", nil},
+	"broadcasts.partners.list":             {"GET", "/broadcasts/partners", nil},
+	"broadcasts.partners.patch":            {"PATCH", "/broadcasts/partners/{id}", nil},
+	"broadcasts.partners.remove":           {"DELETE", "/broadcasts/partners/{id}", nil},
+	"broadcasts.partners.save":             {"POST", "/broadcasts/partners", nil},
+	"broadcasts.partners.test":             {"POST", "/broadcasts/partners/{id}/test", nil},
+	"broadcasts.posts.deleteAll":           {"DELETE", "/broadcasts/posts/{postId}", nil},
+	"broadcasts.posts.editAll":             {"POST", "/broadcasts/posts/{postId}/edit-all", nil},
+	"broadcasts.posts.retryFailed":         {"POST", "/broadcasts/posts/{postId}/retry-failed", nil},
+	"broadcasts.preview":                   {"POST", "/broadcasts/preview", nil},
+	"broadcasts.sendTest":                  {"POST", "/broadcasts/send-test", nil},
+	"broadcasts.sends.list":                {"GET", "/broadcasts/sends", []string{"postId", "partnerId", "status", "limit"}},
+	"broadcasts.settings.get":              {"GET", "/broadcasts/settings", nil},
+	"broadcasts.settings.save":             {"PUT", "/broadcasts/settings", nil},
+	"broadcasts.webhooks.add":              {"POST", "/broadcasts/webhooks", nil},
+	"broadcasts.webhooks.list":             {"GET", "/broadcasts/webhooks", nil},
+	"broadcasts.webhooks.remove":           {"DELETE", "/broadcasts/webhooks/{id}", nil},
+	"broadcasts.webhooks.test":             {"POST", "/broadcasts/webhooks/{id}/test", nil},
+	"broadcasts.webhooks.update":           {"PATCH", "/broadcasts/webhooks/{id}", nil},
+	"bulk.createRow":                       {"POST", "/posts/bulk/row", nil},
+	"bulk.export":                          {"GET", "/posts/export/plan", []string{"format", "timezone", "status", "from", "to", "channelIds", "clientId", "tagId"}},
+	"bulk.import":                          {"POST", "/posts/import", nil},
+	"bulk.links":                           {"POST", "/posts/bulk/links", nil},
+	"bulk.pinterest":                       {"POST", "/posts/bulk/pinterest", nil},
+	"bulk.template":                        {"GET", "/posts/import/template", []string{"format"}},
+	"bulk.validate":                        {"POST", "/posts/bulk/validate", nil},
+	"campaigns.attach":                     {"POST", "/posts/campaigns/{campaignId}/posts", nil},
+	"campaigns.detach":                     {"POST", "/posts/campaigns/{campaignId}/posts/remove", nil},
+	"campaigns.forPosts":                   {"GET", "/posts/campaigns/by-post", []string{"postIds"}},
+	"campaigns.get":                        {"GET", "/posts/campaigns/{id}", nil},
+	"campaigns.insights":                   {"POST", "/posts/campaigns/{id}/insights", nil},
+	"campaigns.list":                       {"GET", "/posts/campaigns", nil},
+	"campaigns.remove":                     {"DELETE", "/posts/campaigns/{id}", nil},
+	"campaigns.save":                       {"POST", "/posts/campaigns", nil},
+	"campaigns.share":                      {"POST", "/posts/campaigns/{id}/share", nil},
+	"campaigns.unshare":                    {"DELETE", "/posts/campaigns/{id}/share", nil},
+	"channelMove.move":                     {"POST", "/channels/move", nil},
+	"channelMove.options":                  {"POST", "/channels/move/options", nil},
+	"channelMove.workspace":                {"POST", "/channels/move/workspace", nil},
+	"channelSets.list":                     {"GET", "/sets", nil},
+	"channelSets.remove":                   {"DELETE", "/sets/{id}", nil},
+	"channelSets.save":                     {"POST", "/sets", nil},
+	"channels.connect":                     {"POST", "/channels/connect", nil},
+	"channels.disable":                     {"POST", "/channels/{id}/disable", nil},
+	"channels.enable":                      {"POST", "/channels/{id}/enable", nil},
+	"channels.fieldOptions":                {"GET", "/channels/{channelId}/options", []string{"field", "query", "settings"}},
+	"channels.fieldOptionsQuery":           {"POST", "/channels/{channelId}/options", nil},
+	"channels.get":                         {"GET", "/channels/{id}", nil},
+	"channels.impact":                      {"GET", "/channels/{id}/impact", nil},
+	"channels.list":                        {"GET", "/channels", []string{"clientId", "provider", "status"}},
+	"channels.providers":                   {"GET", "/channels/providers", nil},
+	"channels.remove":                      {"DELETE", "/channels/{id}", nil},
+	"channels.rename":                      {"PATCH", "/channels/{id}", nil},
+	"channels.setPreferences":              {"PUT", "/channels/{id}/preferences", nil},
+	"channels.setPrivate":                  {"PUT", "/channels/{id}/private", nil},
+	"channels.updateCredentials":           {"PUT", "/channels/{id}/credentials", nil},
+	"clients.assign":                       {"POST", "/clients/assign", nil},
+	"clients.list":                         {"GET", "/clients", nil},
+	"clients.members.list":                 {"GET", "/clients/members", nil},
+	"clients.members.set":                  {"PUT", "/clients/members/{userId}", nil},
+	"clients.remove":                       {"DELETE", "/clients/{id}", nil},
+	"clients.save":                         {"POST", "/clients", nil},
+	"comments.add":                         {"POST", "/posts/{postId}/comments", nil},
+	"comments.edit":                        {"PATCH", "/posts/comments/{id}", nil},
+	"comments.list":                        {"GET", "/posts/{postId}/comments", nil},
+	"comments.remove":                      {"DELETE", "/posts/comments/{id}", nil},
+	"comments.reply":                       {"POST", "/posts/comments/{id}/replies", nil},
+	"comments.resolve":                     {"POST", "/posts/comments/{id}/resolve", nil},
+	"comments.suggestion":                  {"POST", "/posts/comments/{id}/suggestion", nil},
+	"competitors.add":                      {"POST", "/competitors", nil},
+	"competitors.detail":                   {"GET", "/competitors/{id}", nil},
+	"competitors.list":                     {"GET", "/competitors", nil},
+	"competitors.networks":                 {"GET", "/competitors/networks", nil},
+	"competitors.refresh":                  {"POST", "/competitors/{id}/refresh", nil},
+	"competitors.remove":                   {"DELETE", "/competitors/{id}", nil},
+	"competitors.star":                     {"POST", "/competitors/{id}/star", nil},
+	"compose.linkCard":                     {"GET", "/posts/link-card", []string{"url"}},
+	"compose.mediaProblems":                {"POST", "/posts/media-problems", nil},
+	"compose.stagger":                      {"POST", "/posts/{postId}/stagger", nil},
+	"composePrefs.channelDefaults":         {"GET", "/publishing/channel-defaults", nil},
+	"composePrefs.finishers":               {"GET", "/publishing/finishers", nil},
+	"composePrefs.get":                     {"GET", "/publishing/compose-preferences", nil},
+	"composePrefs.removeFinisher":          {"DELETE", "/publishing/finishers/{id}", nil},
+	"composePrefs.saveChannelDefault":      {"PUT", "/publishing/channel-defaults/{channelId}", nil},
+	"composePrefs.saveFinisher":            {"POST", "/publishing/finishers", nil},
+	"composePrefs.set":                     {"PATCH", "/publishing/compose-preferences", nil},
+	"composePrefs.setUndo":                 {"PUT", "/settings/undo-window", nil},
+	"connections.client":                   {"GET", "/channels/own-app/{provider}", nil},
+	"connections.complete":                 {"POST", "/channels/oauth/complete", nil},
+	"connections.inviteLink.create":        {"POST", "/channels/invites", nil},
+	"connections.inviteLink.get":           {"GET", "/channels/invites/{id}", nil},
+	"connections.inviteLink.list":          {"GET", "/channels/invites", nil},
+	"connections.inviteLink.revoke":        {"DELETE", "/channels/invites/{id}", nil},
+	"connections.reconnect":                {"POST", "/channels/{channelId}/reconnect", nil},
+	"connections.setClient":                {"PUT", "/channels/own-app/{provider}", nil},
+	"connections.start":                    {"POST", "/channels/oauth/start", nil},
+	"connections.status":                   {"GET", "/channels/{channelId}/status", nil},
+	"contacts.addNote":                     {"POST", "/inbox/contacts/{id}/notes", nil},
+	"contacts.exportCsv":                   {"GET", "/inbox/contacts/csv", []string{"q", "vip", "warm", "listId"}},
+	"contacts.get":                         {"GET", "/inbox/contacts/{id}", nil},
+	"contacts.list":                        {"GET", "/inbox/contacts", []string{"q", "vip", "warm", "listId", "limit", "offset"}},
+	"contacts.lists.create":                {"POST", "/inbox/contact-lists", nil},
+	"contacts.lists.list":                  {"GET", "/inbox/contact-lists", nil},
+	"contacts.lists.members":               {"POST", "/inbox/contact-lists/{id}/members", nil},
+	"contacts.lists.rebuild":               {"POST", "/inbox/contact-lists/{id}/rebuild", nil},
+	"contacts.lists.remove":                {"DELETE", "/inbox/contact-lists/{id}", nil},
+	"contacts.merge":                       {"POST", "/inbox/contacts/{id}/merge", nil},
+	"contacts.total":                       {"GET", "/inbox/contacts/total", nil},
+	"contacts.update":                      {"PATCH", "/inbox/contacts/{id}", nil},
+	"designs.carousel":                     {"POST", "/designs/carousel", nil},
+	"designs.fill":                         {"POST", "/designs/templates/{templateId}/fill", nil},
+	"designs.fromLink":                     {"POST", "/designs/from-link", nil},
+	"designs.fromPost":                     {"POST", "/designs/from-post", nil},
+	"designs.get":                          {"GET", "/designs/{id}", nil},
+	"designs.list":                         {"GET", "/designs", nil},
+	"designs.missingMedia":                 {"GET", "/designs/missing-media", []string{"ids"}},
+	"designs.remove":                       {"DELETE", "/designs/{id}", nil},
+	"designs.render":                       {"POST", "/designs/render", nil},
+	"designs.renderStatus":                 {"GET", "/designs/render/{id}", nil},
+	"designs.save":                         {"POST", "/designs", nil},
+	"designs.templates.list":               {"GET", "/designs/templates", nil},
+	"designs.templates.remove":             {"DELETE", "/designs/templates/{id}", nil},
+	"designs.templates.save":               {"POST", "/designs/templates", nil},
+	"destinations.create":                  {"POST", "/settings/destinations", nil},
+	"destinations.kinds":                   {"GET", "/settings/destinations/kinds", nil},
+	"destinations.list":                    {"GET", "/settings/destinations", nil},
+	"destinations.remove":                  {"DELETE", "/settings/destinations/{id}", nil},
+	"destinations.test":                    {"POST", "/settings/destinations/test", nil},
+	"destinations.update":                  {"PATCH", "/settings/destinations/{id}", nil},
+	"developers.info":                      {"GET", "/settings/developers", nil},
+	"drips.approve":                        {"POST", "/publishing/drips/runs/{id}/approve", nil},
+	"drips.discard":                        {"POST", "/publishing/drips/runs/{id}/discard", nil},
+	"drips.editRun":                        {"PUT", "/publishing/drips/runs/{id}", nil},
+	"drips.removeTemplate":                 {"DELETE", "/publishing/drips/templates/{id}", nil},
+	"drips.runs":                           {"GET", "/publishing/drips/runs", nil},
+	"drips.saveTemplate":                   {"POST", "/publishing/drips/templates", nil},
+	"drips.shape":                          {"POST", "/publishing/drips/shape", nil},
+	"drips.start":                          {"POST", "/publishing/drips/runs", nil},
+	"drips.templates":                      {"GET", "/publishing/drips/templates", nil},
+	"embed.tenants.addMember":              {"POST", "/embed/tenants/{externalId}/members", nil},
+	"embed.tenants.branding":               {"GET", "/embed/tenants/{externalId}/branding", nil},
+	"embed.tenants.channels":               {"GET", "/embed/tenants/{externalId}/channels", nil},
+	"embed.tenants.connectUrl":             {"POST", "/embed/tenants/{externalId}/connect", nil},
+	"embed.tenants.create":                 {"POST", "/embed/tenants", nil},
+	"embed.tenants.credits":                {"GET", "/embed/tenants/{externalId}/credits", nil},
+	"embed.tenants.list":                   {"GET", "/embed/tenants", nil},
+	"embed.tenants.members":                {"GET", "/embed/tenants/{externalId}/members", nil},
+	"embed.tenants.plan":                   {"GET", "/embed/tenants/{externalId}/plan", nil},
+	"embed.tenants.remove":                 {"DELETE", "/embed/tenants/{externalId}", nil},
+	"embed.tenants.removeChannel":          {"DELETE", "/embed/tenants/{externalId}/channels/{channelId}", nil},
+	"embed.tenants.removeMember":           {"DELETE", "/embed/tenants/{externalId}/members/{userId}", nil},
+	"embed.tenants.rotateKey":              {"POST", "/embed/tenants/{externalId}/key", nil},
+	"embed.tenants.setBranding":            {"PUT", "/embed/tenants/{externalId}/branding", nil},
+	"embed.tenants.setMemberRole":          {"PATCH", "/embed/tenants/{externalId}/members/{userId}", nil},
+	"embed.tenants.setPlan":                {"PUT", "/embed/tenants/{externalId}/plan", nil},
+	"evergreen.fills":                      {"GET", "/publishing/evergreen/fills", nil},
+	"evergreen.list":                       {"GET", "/publishing/evergreen", nil},
+	"evergreen.mark":                       {"PUT", "/publishing/evergreen/{postId}", nil},
+	"evergreen.propose":                    {"GET", "/publishing/evergreen/proposal", []string{"at", "channelId"}},
+	"evergreen.recycle":                    {"POST", "/publishing/evergreen/{postId}/recycle", nil},
+	"evergreen.setFill":                    {"PUT", "/publishing/evergreen/fills/{channelId}", nil},
+	"evergreen.unmark":                     {"DELETE", "/publishing/evergreen/{postId}", nil},
+	"evergreen.upcoming":                   {"GET", "/publishing/upcoming", []string{"from", "to"}},
+	"evergreen.update":                     {"PATCH", "/publishing/evergreen/{postId}", nil},
+	"feeds.articles":                       {"GET", "/feeds/{id}/articles", []string{"search", "posted", "limit", "offset"}},
+	"feeds.backlog":                        {"POST", "/feeds/{id}/backlog", nil},
+	"feeds.discover":                       {"GET", "/feeds/discover", []string{"url"}},
+	"feeds.importOpml":                     {"POST", "/feeds/opml", nil},
+	"feeds.list":                           {"GET", "/feeds", nil},
+	"feeds.preview":                        {"GET", "/feeds/preview", []string{"url", "template"}},
+	"feeds.remove":                         {"DELETE", "/feeds/{id}", nil},
+	"feeds.removeArticles":                 {"POST", "/feeds/{id}/articles/remove", nil},
+	"feeds.save":                           {"POST", "/feeds", nil},
+	"feeds.scheduleArticles":               {"POST", "/feeds/{id}/articles/schedule", nil},
+	"feeds.sync":                           {"POST", "/feeds/{id}/sync", nil},
+	"flags.get":                            {"GET", "/me/flags", nil},
+	"ga.disconnect":                        {"DELETE", "/settings/google-analytics", nil},
+	"ga.properties":                        {"GET", "/settings/google-analytics/properties", nil},
+	"ga.select":                            {"PUT", "/settings/google-analytics/property", nil},
+	"ga.status":                            {"GET", "/analytics/google-analytics", nil},
+	"handoff.channels":                     {"GET", "/channels/reminders", nil},
+	"handoff.setRecipients":                {"PUT", "/channels/reminders/{channelId}", nil},
+	"handoff.status":                       {"GET", "/posts/{postId}/reminders", nil},
+	"home.team":                            {"GET", "/members/count", nil},
+	"ideas.create":                         {"POST", "/ideas", nil},
+	"ideas.groupRemove":                    {"DELETE", "/ideas/groups/{id}", nil},
+	"ideas.groupSave":                      {"POST", "/ideas/groups", nil},
+	"ideas.groups":                         {"GET", "/ideas/groups", nil},
+	"ideas.list":                           {"GET", "/ideas", []string{"groupId", "search", "used", "tag", "cursor", "limit"}},
+	"ideas.remove":                         {"DELETE", "/ideas/{id}", nil},
+	"ideas.update":                         {"PATCH", "/ideas/{id}", nil},
+	"ideas.use":                            {"POST", "/ideas/{id}/use", nil},
+	"inbox.answer":                         {"PUT", "/inbox/{id}/answer", nil},
+	"inbox.assign":                         {"POST", "/inbox/assign", nil},
+	"inbox.assignMany":                     {"POST", "/inbox/assign/batch", nil},
+	"inbox.channels":                       {"GET", "/inbox/channels", nil},
+	"inbox.idsUnderPost":                   {"GET", "/inbox/posts/{postId}/ids", []string{"state"}},
+	"inbox.labelMany":                      {"POST", "/inbox/labels/apply", nil},
+	"inbox.labels.list":                    {"GET", "/inbox/labels", nil},
+	"inbox.labels.remove":                  {"DELETE", "/inbox/labels/{id}", nil},
+	"inbox.labels.save":                    {"POST", "/inbox/labels", nil},
+	"inbox.labels.volume":                  {"GET", "/inbox/labels/volume", []string{"since"}},
+	"inbox.list":                           {"GET", "/inbox", []string{"state", "channelId", "clientId", "postId", "assignee", "q", "match", "filters", "sort", "cursor", "limit"}},
+	"inbox.moderate":                       {"POST", "/inbox/moderate", nil},
+	"inbox.notes.add":                      {"POST", "/inbox/{conversationId}/notes", nil},
+	"inbox.notes.remove":                   {"DELETE", "/inbox/notes/{id}", nil},
+	"inbox.posts":                          {"GET", "/inbox/posts", []string{"onlyWithComments", "channelId", "limit"}},
+	"inbox.reply":                          {"POST", "/inbox/{id}/reply", nil},
+	"inbox.reviews":                        {"GET", "/inbox/reviews", []string{"rating", "answered", "cursor", "limit"}},
+	"inbox.saveMany":                       {"POST", "/inbox/bookmarks", nil},
+	"inbox.savedReplies.fill":              {"GET", "/inbox/saved-replies/{id}/fill", []string{"conversationId", "agent"}},
+	"inbox.savedReplies.list":              {"GET", "/inbox/saved-replies", []string{"q", "collection", "tag", "clientId"}},
+	"inbox.savedReplies.remove":            {"DELETE", "/inbox/saved-replies/{id}", nil},
+	"inbox.savedReplies.save":              {"POST", "/inbox/saved-replies", nil},
+	"inbox.setCase":                        {"PATCH", "/inbox/{id}/case", nil},
+	"inbox.setRead":                        {"POST", "/inbox/read", nil},
+	"inbox.setState":                       {"POST", "/inbox/state", nil},
+	"inbox.setStateMany":                   {"POST", "/inbox/state/batch", nil},
+	"inbox.suggest":                        {"POST", "/inbox/{id}/draft", nil},
+	"inbox.thread":                         {"GET", "/inbox/{id}", nil},
+	"inboxIntel.autoLog":                   {"GET", "/inbox/auto-log", []string{"limit"}},
+	"inboxIntel.briefing":                  {"GET", "/inbox/briefing", []string{"clientId"}},
+	"inboxIntel.editDraft":                 {"POST", "/inbox/{id}/draft/edit", nil},
+	"inboxIntel.hours.list":                {"GET", "/settings/inbox/hours", nil},
+	"inboxIntel.hours.remove":              {"DELETE", "/settings/inbox/hours/{channelId}", nil},
+	"inboxIntel.hours.save":                {"PUT", "/settings/inbox/hours/{channelId}", nil},
+	"inboxIntel.insights":                  {"GET", "/inbox/{id}/insights", nil},
+	"inboxIntel.routing.list":              {"GET", "/settings/inbox/routing", nil},
+	"inboxIntel.routing.save":              {"PUT", "/settings/inbox/routing", nil},
+	"inboxIntel.setSignal":                 {"PATCH", "/inbox/{id}/messages/{messageId}/signal", nil},
+	"inboxIntel.settings.get":              {"GET", "/settings/inbox", nil},
+	"inboxIntel.settings.save":             {"PUT", "/settings/inbox", nil},
+	"inboxIntel.stats":                     {"GET", "/analytics/inbox", []string{"from", "to", "channelId", "clientId", "timezone"}},
+	"inboxIntel.statsCsv":                  {"GET", "/inbox/stats/csv", []string{"from", "to", "channelId", "clientId", "timezone"}},
+	"inboxIntel.suggest":                   {"POST", "/inbox/{id}/suggest", nil},
+	"inboxIntel.summary":                   {"POST", "/inbox/{id}/summary", nil},
+	"inboxIntel.teams.list":                {"GET", "/settings/inbox/teams", nil},
+	"inboxIntel.teams.remove":              {"DELETE", "/settings/inbox/teams/{id}", nil},
+	"inboxIntel.teams.save":                {"POST", "/settings/inbox/teams", nil},
+	"inboxIntel.themes":                    {"POST", "/inbox/themes", nil},
+	"inboxIntel.translate":                 {"POST", "/inbox/{id}/messages/{messageId}/translate", nil},
+	"info.me":                              {"GET", "/me", nil},
+	"info.postAnalytics":                   {"GET", "/analytics/posts/{id}", nil},
+	"knowledge.addFaq":                     {"POST", "/settings/knowledge/faqs", nil},
+	"knowledge.addFile":                    {"POST", "/settings/knowledge/files", nil},
+	"knowledge.addRule":                    {"POST", "/settings/knowledge/rules", nil},
+	"knowledge.addSite":                    {"POST", "/settings/knowledge/sites", nil},
+	"knowledge.ask":                        {"GET", "/settings/knowledge/ask", []string{"clientId", "question"}},
+	"knowledge.get":                        {"GET", "/settings/knowledge/{id}", nil},
+	"knowledge.list":                       {"GET", "/settings/knowledge", nil},
+	"knowledge.refresh":                    {"POST", "/settings/knowledge/{id}/refresh", nil},
+	"knowledge.remove":                     {"DELETE", "/settings/knowledge/{id}", nil},
+	"knowledge.update":                     {"PATCH", "/settings/knowledge/{id}", nil},
+	"limits.channel":                       {"GET", "/channels/{id}/limits", nil},
+	"links.addDomain":                      {"POST", "/links/domains", nil},
+	"links.connectShortener":               {"POST", "/links/shorteners", nil},
+	"links.create":                         {"POST", "/links", nil},
+	"links.list":                           {"GET", "/links", []string{"postId", "limit", "offset"}},
+	"links.remove":                         {"DELETE", "/links/{id}", nil},
+	"links.removeDomain":                   {"DELETE", "/links/domains/{host}", nil},
+	"links.removeShortener":                {"DELETE", "/links/shorteners/{id}", nil},
+	"links.setChannelShortener":            {"PUT", "/links/channels/{channelId}/shortener", nil},
+	"links.setChannelUtm":                  {"PUT", "/links/channels/{channelId}/utm", nil},
+	"links.settings":                       {"GET", "/links/settings", nil},
+	"links.shortenerDomains":               {"POST", "/links/shorteners/domains", nil},
+	"links.shorteners":                     {"GET", "/links/shorteners", nil},
+	"links.stats":                          {"GET", "/links/stats", []string{"id", "from", "to"}},
+	"links.updateSettings":                 {"PATCH", "/links/settings", nil},
+	"links.verifyDomain":                   {"POST", "/links/domains/{host}/verify", nil},
+	"listening.actHit":                     {"POST", "/listening/hits/{id}/act", nil},
+	"listening.actPost":                    {"POST", "/listening/feed/{id}/act", nil},
+	"listening.addAccount":                 {"POST", "/listening/lists/{listId}/accounts", nil},
+	"listening.draftHit":                   {"POST", "/listening/hits/{id}/draft", nil},
+	"listening.draftPost":                  {"POST", "/listening/feed/{id}/draft", nil},
+	"listening.feed":                       {"GET", "/listening/feed", nil},
+	"listening.hitToInbox":                 {"POST", "/listening/hits/{id}/inbox", nil},
+	"listening.hits":                       {"GET", "/listening/hits", []string{"queryId", "state", "sentiment", "before", "limit"}},
+	"listening.lists":                      {"GET", "/listening/lists", nil},
+	"listening.networks":                   {"GET", "/listening/networks", nil},
+	"listening.queries":                    {"GET", "/listening/queries", nil},
+	"listening.refreshFeed":                {"POST", "/listening/feed/refresh", nil},
+	"listening.removeAccount":              {"DELETE", "/listening/accounts/{id}", nil},
+	"listening.removeList":                 {"DELETE", "/listening/lists/{id}", nil},
+	"listening.removeQuery":                {"DELETE", "/listening/queries/{id}", nil},
+	"listening.runQuery":                   {"POST", "/listening/queries/{id}/run", nil},
+	"listening.saveList":                   {"POST", "/listening/lists", nil},
+	"listening.saveQuery":                  {"POST", "/listening/queries", nil},
+	"listening.setAccount":                 {"PATCH", "/listening/accounts/{id}", nil},
+	"listening.setHitState":                {"POST", "/listening/hits/state", nil},
+	"listening.volume":                     {"GET", "/listening/volume", []string{"queryId", "days"}},
+	"lists.addItems":                       {"POST", "/publishing/lists/{id}/items", nil},
+	"lists.exportCsv":                      {"GET", "/publishing/lists/{id}/export", nil},
+	"lists.items":                          {"GET", "/publishing/lists/{id}/items", nil},
+	"lists.list":                           {"GET", "/publishing/lists", nil},
+	"lists.remove":                         {"DELETE", "/publishing/lists/{id}", nil},
+	"lists.removeItem":                     {"DELETE", "/publishing/lists/items/{itemId}", nil},
+	"lists.reorder":                        {"PUT", "/publishing/lists/{id}/order", nil},
+	"lists.save":                           {"POST", "/publishing/lists", nil},
+	"lists.updateItem":                     {"PATCH", "/publishing/lists/items/{itemId}", nil},
+	"lookup.profile":                       {"GET", "/lookup/profile", []string{"network", "handle", "clientId"}},
+	"media.get":                            {"GET", "/media/{id}", nil},
+	"media.importUrl":                      {"POST", "/media/import", nil},
+	"media.list":                           {"GET", "/media", []string{"search", "kind", "cursor", "limit", "folderId", "labelId", "starred", "used", "clientId", "submitted"}},
+	"media.remove":                         {"DELETE", "/media/{id}", nil},
+	"media.update":                         {"PATCH", "/media/{id}", nil},
+	"media.usage":                          {"GET", "/media/storage", nil},
+	"mediaJobs.active":                     {"GET", "/media/processing", nil},
+	"mediaJobs.adjust":                     {"POST", "/media/{id}/adjust", nil},
+	"mediaJobs.clip":                       {"POST", "/media/{id}/clips", nil},
+	"mediaJobs.clips":                      {"GET", "/media/{id}/clips", nil},
+	"mediaJobs.clipsFromUrl":               {"POST", "/media/clips-from-url", nil},
+	"mediaJobs.editVideo":                  {"POST", "/media/edit", nil},
+	"mediaJobs.job":                        {"GET", "/media/jobs/{id}", nil},
+	"mediaJobs.jobs":                       {"GET", "/media/jobs", nil},
+	"mediaJobs.setThumbnail":               {"POST", "/media/{id}/thumbnail", nil},
+	"mediaJobs.slideshow":                  {"POST", "/media/slideshow", nil},
+	"mediaJobs.status":                     {"GET", "/media/{id}/status", nil},
+	"mediaOrganise.files.move":             {"POST", "/media/move", nil},
+	"mediaOrganise.files.setMeta":          {"PATCH", "/media/{id}/meta", nil},
+	"mediaOrganise.files.usedBy":           {"GET", "/media/{id}/usage", nil},
+	"mediaOrganise.folders.clone":          {"POST", "/media/folders/{id}/clone", nil},
+	"mediaOrganise.folders.create":         {"POST", "/media/folders", nil},
+	"mediaOrganise.folders.list":           {"GET", "/media/folders", nil},
+	"mediaOrganise.folders.remove":         {"DELETE", "/media/folders/{id}", nil},
+	"mediaOrganise.folders.update":         {"PATCH", "/media/folders/{id}", nil},
+	"mediaOrganise.labels.apply":           {"POST", "/media/labels/apply", nil},
+	"mediaOrganise.labels.list":            {"GET", "/media/labels", nil},
+	"mediaOrganise.labels.remove":          {"DELETE", "/media/labels/{id}", nil},
+	"mediaOrganise.labels.save":            {"POST", "/media/labels", nil},
+	"mediaSubmit.create":                   {"POST", "/media/submit-links", nil},
+	"mediaSubmit.list":                     {"GET", "/media/submit-links", nil},
+	"mediaSubmit.revoke":                   {"DELETE", "/media/submit-links/{id}", nil},
+	"members.handles":                      {"GET", "/members/handles", []string{"ids"}},
+	"members.list":                         {"GET", "/members", nil},
+	"mentions.search":                      {"GET", "/channels/{channelId}/mentions", []string{"query"}},
+	"notifications.clear":                  {"POST", "/notifications/clear", nil},
+	"notifications.feed":                   {"GET", "/notifications", []string{"limit", "before", "category", "severity", "read", "from", "to"}},
+	"notifications.get":                    {"GET", "/notifications/alerts", nil},
+	"notifications.markRead":               {"POST", "/notifications/read", nil},
+	"notifications.matrix":                 {"GET", "/notifications/matrix", nil},
+	"notifications.setAlert":               {"PUT", "/notifications/alerts/{kind}", nil},
+	"notifications.setRoute":               {"PUT", "/notifications/matrix/{kind}", nil},
+	"notifications.unread":                 {"GET", "/notifications/unread", nil},
+	"pause.get":                            {"GET", "/publishing/pause", nil},
+	"pause.pause":                          {"POST", "/publishing/pause", nil},
+	"pause.resume":                         {"POST", "/publishing/resume", nil},
+	"planning.calendarAdd":                 {"POST", "/publishing/calendars", nil},
+	"planning.calendarRefresh":             {"POST", "/publishing/calendars/{id}/refresh", nil},
+	"planning.calendarRemove":              {"DELETE", "/publishing/calendars/{id}", nil},
+	"planning.calendarUpdate":              {"PATCH", "/publishing/calendars/{id}", nil},
+	"planning.calendars":                   {"GET", "/publishing/calendars", nil},
+	"planning.events":                      {"GET", "/publishing/calendar", []string{"from", "to", "zone"}},
+	"planning.holidays":                    {"GET", "/publishing/holidays", nil},
+	"planning.holidaysSet":                 {"PUT", "/publishing/holidays", nil},
+	"planning.mediaUsed":                   {"GET", "/media/used", []string{"ids"}},
+	"planning.noteRemove":                  {"DELETE", "/publishing/notes/{id}", nil},
+	"planning.noteSave":                    {"POST", "/publishing/notes", nil},
+	"postHistory.activity":                 {"GET", "/posts/{postId}/activity", nil},
+	"postHistory.trash.list":               {"GET", "/posts/trash", nil},
+	"postHistory.trash.purge":              {"DELETE", "/posts/trash/{id}", nil},
+	"postHistory.trash.restore":            {"POST", "/posts/trash/{id}/restore", nil},
+	"postHistory.versions.list":            {"GET", "/posts/{postId}/versions", nil},
+	"postHistory.versions.restore":         {"POST", "/posts/{postId}/versions/{id}/restore", nil},
+	"postNotes.get":                        {"GET", "/posts/{id}/notes", nil},
+	"postNotes.save":                       {"PUT", "/posts/{id}/notes", nil},
+	"postRepost.repost":                    {"POST", "/posts/{id}/targets/{targetId}/repost", nil},
+	"postRules.get":                        {"GET", "/posts/rules", nil},
+	"postRules.removeField":                {"DELETE", "/settings/post-fields/{id}", nil},
+	"postRules.save":                       {"PUT", "/settings/post-rules", nil},
+	"postRules.saveField":                  {"POST", "/settings/post-fields", nil},
+	"postRules.setValues":                  {"PUT", "/posts/{postId}/fields", nil},
+	"postStats.get":                        {"GET", "/analytics/posts/{postId}/history", []string{"days"}},
+	"postTags.add":                         {"POST", "/tags/{tagId}/posts", nil},
+	"postTags.remove":                      {"POST", "/tags/{tagId}/posts/remove", nil},
+	"posts.attempts":                       {"GET", "/posts/{id}/targets/{targetId}/attempts", nil},
+	"posts.bulk":                           {"POST", "/posts/bulk", nil},
+	"posts.copy":                           {"POST", "/posts/{id}/copy", nil},
+	"posts.count":                          {"GET", "/posts/count", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue"}},
+	"posts.export":                         {"GET", "/posts/export", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue"}},
+	"posts.get":                            {"GET", "/posts/{id}", []string{"include"}},
+	"posts.list":                           {"GET", "/posts", []string{"from", "to", "status", "channelId", "channelIds", "tagId", "clientId", "type", "authorId", "campaignId", "awaitingApproverId", "hasComments", "fieldId", "fieldValue", "cursor", "limit", "include"}},
+	"posts.patch":                          {"PATCH", "/posts/{id}", nil},
+	"posts.preview":                        {"GET", "/posts/{id}/preview", nil},
+	"posts.remove":                         {"DELETE", "/posts/{id}", nil},
+	"posts.reschedule":                     {"POST", "/posts/{id}/reschedule", nil},
+	"posts.retry":                          {"POST", "/posts/{id}/retry", nil},
+	"posts.save":                           {"POST", "/posts", nil},
+	"posts.setRemote":                      {"PUT", "/posts/{id}/remote", nil},
+	"posts.validate":                       {"POST", "/posts/validate", nil},
+	"preferences.get":                      {"GET", "/notifications/preferences", nil},
+	"preferences.set":                      {"PUT", "/notifications/preferences/display", nil},
+	"preferences.setLanguage":              {"PUT", "/notifications/preferences/language", nil},
+	"preferences.setNotify":                {"PUT", "/notifications/preferences/quiet-hours", nil},
+	"queue.bestTimes":                      {"GET", "/slots/best-times", []string{"channelId", "goal", "days", "perDay"}},
+	"queue.categories":                     {"GET", "/slots/categories", nil},
+	"queue.duplicate":                      {"POST", "/slots/{channelId}/duplicate", nil},
+	"queue.move":                           {"POST", "/slots/{channelId}/move", nil},
+	"queue.order":                          {"GET", "/slots/{channelId}/queue", []string{"tagId"}},
+	"queue.pauseCategory":                  {"POST", "/slots/categories/pause", nil},
+	"queue.recommend":                      {"POST", "/slots/{channelId}/recommended", nil},
+	"queue.setGoal":                        {"POST", "/slots/goals", nil},
+	"queue.setZone":                        {"PUT", "/slots/{channelId}/timezone", nil},
+	"queue.shuffle":                        {"POST", "/slots/{channelId}/shuffle", nil},
+	"queue.status":                         {"GET", "/slots/queue", []string{"channelIds"}},
+	"queue.zones":                          {"GET", "/slots/zones", nil},
+	"recurring.create":                     {"POST", "/posts/series", nil},
+	"recurring.list":                       {"GET", "/posts/series", nil},
+	"recurring.next":                       {"GET", "/posts/series/next", []string{"count"}},
+	"recurring.remove":                     {"DELETE", "/posts/series/{id}", nil},
+	"recurring.update":                     {"PUT", "/posts/series/{id}", nil},
+	"reports.blocksOf":                     {"GET", "/reports/{id}/blocks", nil},
+	"reports.fileMake":                     {"POST", "/reports/runs/{runId}/files", nil},
+	"reports.fileRemove":                   {"DELETE", "/reports/files/{id}", nil},
+	"reports.files":                        {"GET", "/reports/files", []string{"reportId"}},
+	"reports.fromPrompt":                   {"POST", "/reports/layout-from-prompt", nil},
+	"reports.generate":                     {"POST", "/reports/{id}/generate", nil},
+	"reports.list":                         {"GET", "/reports", nil},
+	"reports.remove":                       {"DELETE", "/reports/{id}", nil},
+	"reports.revoke":                       {"DELETE", "/reports/runs/{runId}/share", nil},
+	"reports.runs":                         {"GET", "/reports/runs", []string{"reportId"}},
+	"reports.save":                         {"POST", "/reports", nil},
+	"reports.share":                        {"POST", "/reports/runs/{runId}/share", nil},
+	"reports.summarise":                    {"POST", "/reports/{id}/summary", nil},
+	"reports.templateRemove":               {"DELETE", "/reports/templates/{id}", nil},
+	"reports.templateSave":                 {"POST", "/reports/templates", nil},
+	"reports.templates":                    {"GET", "/reports/templates", nil},
+	"reports.testSend":                     {"POST", "/reports/{id}/test-send", nil},
+	"research.headline":                    {"POST", "/ai/research/headline", nil},
+	"research.topic":                       {"POST", "/ai/research/topic", nil},
+	"reviewLinks.create":                   {"POST", "/posts/review-links", nil},
+	"reviewLinks.list":                     {"GET", "/posts/review-links", nil},
+	"reviewLinks.revoke":                   {"DELETE", "/posts/review-links/{id}", nil},
+	"setTemplates.list":                    {"GET", "/sets/templates", nil},
+	"setTemplates.save":                    {"POST", "/sets/templates", nil},
+	"settings.get":                         {"GET", "/settings", nil},
+	"settings.update":                      {"PATCH", "/settings", nil},
+	"signatures.list":                      {"GET", "/signatures", nil},
+	"signatures.remove":                    {"DELETE", "/signatures/{id}", nil},
+	"signatures.save":                      {"POST", "/signatures", nil},
+	"slots.enqueue":                        {"POST", "/posts/{postId}/enqueue", nil},
+	"slots.list":                           {"GET", "/slots", nil},
+	"slots.preview":                        {"GET", "/slots/preview", []string{"channelIds", "count"}},
+	"slots.set":                            {"PUT", "/slots/{channelId}", nil},
+	"snippets.list":                        {"GET", "/signatures/snippets", []string{"kind"}},
+	"snippets.remove":                      {"DELETE", "/signatures/snippets/{id}", nil},
+	"snippets.save":                        {"POST", "/signatures/snippets", nil},
+	"stock.attach":                         {"POST", "/media/stock", nil},
+	"stock.search":                         {"GET", "/media/stock", []string{"source", "query", "kind", "page"}},
+	"stock.sources":                        {"GET", "/media/stock/sources", nil},
+	"tags.list":                            {"GET", "/tags", nil},
+	"tags.remove":                          {"DELETE", "/tags/{id}", nil},
+	"tags.save":                            {"POST", "/tags", nil},
+	"tasks.assignMany":                     {"POST", "/posts/tasks", nil},
+	"tasks.create":                         {"POST", "/posts/{postId}/tasks", nil},
+	"tasks.forPost":                        {"GET", "/posts/{postId}/tasks", nil},
+	"tasks.remove":                         {"DELETE", "/posts/tasks/{id}", nil},
+	"tasks.update":                         {"PATCH", "/posts/tasks/{id}", nil},
+	"tasks.waiting":                        {"GET", "/posts/waiting", nil},
+	"ugc.find":                             {"GET", "/media/ugc", []string{"mode", "query", "clientId"}},
+	"ugc.save":                             {"POST", "/media/ugc", nil},
+	"usage.credits":                        {"GET", "/usage/credits", nil},
+	"usage.get":                            {"GET", "/usage", nil},
+	"views.list":                           {"GET", "/posts/views", []string{"kind"}},
+	"views.remove":                         {"DELETE", "/posts/views/{id}", nil},
+	"views.save":                           {"POST", "/posts/views", nil},
+	"watermarks.apply":                     {"POST", "/media/{id}/watermark", nil},
+	"watermarks.assign":                    {"PUT", "/settings/watermarks/channels/{channelId}", nil},
+	"watermarks.list":                      {"GET", "/media/watermarks", nil},
+	"watermarks.remove":                    {"DELETE", "/settings/watermarks/{id}", nil},
+	"watermarks.save":                      {"POST", "/settings/watermarks", nil},
+	"webhooks.create":                      {"POST", "/webhooks", nil},
+	"webhooks.deliveries":                  {"GET", "/webhooks/{id}/deliveries", []string{"status", "limit", "cursor"}},
+	"webhooks.get":                         {"GET", "/webhooks/{id}", nil},
+	"webhooks.list":                        {"GET", "/webhooks", nil},
+	"webhooks.redeliver":                   {"POST", "/webhooks/{id}/deliveries/{deliveryId}/redeliver", nil},
+	"webhooks.remove":                      {"DELETE", "/webhooks/{id}", nil},
+	"webhooks.rotateSecret":                {"POST", "/webhooks/{id}/rotate-secret", nil},
+	"webhooks.test":                        {"POST", "/webhooks/{id}/test", nil},
+	"webhooks.update":                      {"PATCH", "/webhooks/{id}", nil},
+	"workspaceDeletion.get":                {"GET", "/settings/deletion", nil},
+	"xCredits.status":                      {"GET", "/usage/credits/entries", nil},
+}
+
+// AccessAssignInput is the input of access.assign: path, query and body fields in one struct.
+type AccessAssignInput struct {
+	UserID       string  `json:"userId"`
+	OwnPostsOnly bool    `json:"ownPostsOnly"`
+	RoleID       *string `json:"roleId"`
+}
+
+// AccessForChannelInput is the input of access.forChannel: path, query and body fields in one struct.
+type AccessForChannelInput struct {
+	ID string `json:"id"`
+}
+
+// AccessRemoveRoleInput is the input of access.removeRole: path, query and body fields in one struct.
+type AccessRemoveRoleInput struct {
+	ID string `json:"id"`
+}
+
+// AccessSaveRoleInput is the input of access.saveRole: path, query and body fields in one struct.
+type AccessSaveRoleInput struct {
+	ChannelCap string   `json:"channelCap"` // one of: full, approval, drafts
+	ID         *string  `json:"id,omitempty"`
+	Name       string   `json:"name"`
+	Rights     []string `json:"rights"`
+}
+
+// AccessSetChannelInput is the input of access.setChannel: path, query and body fields in one struct.
+type AccessSetChannelInput struct {
+	UserID    string  `json:"userId"`
+	ChannelID string  `json:"channelId"`
+	Level     *string `json:"level"` // one of: none, drafts, approval, full
+}
+
+// AdvocacyAdvocateAddInput is the input of advocacy.advocateAdd: path, query and body fields in one struct.
+type AdvocacyAdvocateAddInput struct {
+	Csv       string `json:"csv"`
+	Invite    *bool  `json:"invite,omitempty"`
+	ProgramID string `json:"programId"`
+}
+
+// AdvocacyAdvocateAddMemberInput is the input of advocacy.advocateAddMember: path, query and body fields in one struct.
+type AdvocacyAdvocateAddMemberInput struct {
+	ProgramID string `json:"programId"`
+	UserID    string `json:"userId"`
+}
+
+// AdvocacyAdvocateInviteInput is the input of advocacy.advocateInvite: path, query and body fields in one struct.
+type AdvocacyAdvocateInviteInput struct {
+	ID string `json:"id"`
+}
+
+// AdvocacyAdvocateLinkInput is the input of advocacy.advocateLink: path, query and body fields in one struct.
+type AdvocacyAdvocateLinkInput struct {
+	ID string `json:"id"`
+}
+
+// AdvocacyAdvocateRemoveInput is the input of advocacy.advocateRemove: path, query and body fields in one struct.
+type AdvocacyAdvocateRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// AdvocacyAdvocateReportInput is the input of advocacy.advocateReport: path, query and body fields in one struct.
+type AdvocacyAdvocateReportInput struct {
+	AdvocateID string  `json:"advocateId"`
+	ProgramID  string  `json:"programId"`
+	From       *string `json:"from,omitempty"`
+	To         *string `json:"to,omitempty"`
+}
+
+// AdvocacyAdvocateRevokeInput is the input of advocacy.advocateRevoke: path, query and body fields in one struct.
+type AdvocacyAdvocateRevokeInput struct {
+	ID string `json:"id"`
+}
+
+// AdvocacyAdvocateUpdateInput is the input of advocacy.advocateUpdate: path, query and body fields in one struct.
+type AdvocacyAdvocateUpdateInput struct {
+	ID       string   `json:"id"`
+	Active   *bool    `json:"active,omitempty"`
+	Name     *string  `json:"name,omitempty"`
+	Segments []string `json:"segments,omitempty"`
+}
+
+// AdvocacyAdvocatesInput is the input of advocacy.advocates: path, query and body fields in one struct.
+type AdvocacyAdvocatesInput struct {
+	ProgramID string `json:"programId"`
+}
+
+// AdvocacyFeedRunInput is the input of advocacy.feedRun: path, query and body fields in one struct.
+type AdvocacyFeedRunInput struct {
+	ProgramID string `json:"programId"`
+}
+
+// AdvocacyFromPostInput is the input of advocacy.fromPost: path, query and body fields in one struct.
+type AdvocacyFromPostInput struct {
+	PostID    string  `json:"postId"`
+	ProgramID string  `json:"programId"`
+	TopicID   *string `json:"topicId,omitempty"`
 }
 
 // AdvocacyLeaderboardInput is the input of advocacy.leaderboard: path, query and body fields in one struct.
@@ -284,10 +798,61 @@ type AdvocacyLeaderboardInput struct {
 	To        *string `json:"to,omitempty"`
 }
 
+// AdvocacyProgramRemoveInput is the input of advocacy.programRemove: path, query and body fields in one struct.
+type AdvocacyProgramRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// AdvocacyProgramSaveInput is the input of advocacy.programSave: path, query and body fields in one struct.
+type AdvocacyProgramSaveInput struct {
+	Active             *bool    `json:"active,omitempty"`
+	ClientID           *string  `json:"clientId,omitempty"`
+	Currency           *string  `json:"currency,omitempty"`
+	Description        *string  `json:"description,omitempty"`
+	DigestEnabled      *bool    `json:"digestEnabled,omitempty"`
+	FeedTopicID        *string  `json:"feedTopicId,omitempty"`
+	FeedURL            *string  `json:"feedUrl,omitempty"`
+	ID                 *string  `json:"id,omitempty"`
+	Name               string   `json:"name"`
+	NotifyOnPublish    *bool    `json:"notifyOnPublish,omitempty"`
+	PointsPerClick     *int     `json:"pointsPerClick,omitempty"`
+	PointsPerShare     *int     `json:"pointsPerShare,omitempty"`
+	Segments           []string `json:"segments,omitempty"`
+	ValuePerClickCents *int     `json:"valuePerClickCents,omitempty"`
+}
+
+// AdvocacyReportInput is the input of advocacy.report: path, query and body fields in one struct.
+type AdvocacyReportInput struct {
+	ProgramID string  `json:"programId"`
+	From      *string `json:"from,omitempty"`
+	To        *string `json:"to,omitempty"`
+}
+
+// AdvocacyReportCsvInput is the input of advocacy.reportCsv: path, query and body fields in one struct.
+type AdvocacyReportCsvInput struct {
+	ProgramID string  `json:"programId"`
+	From      *string `json:"from,omitempty"`
+	To        *string `json:"to,omitempty"`
+}
+
+// AdvocacyScheduleInput is the input of advocacy.schedule: path, query and body fields in one struct.
+type AdvocacyScheduleInput struct {
+	StoryID    string   `json:"storyId"`
+	At         string   `json:"at"`
+	ChannelIDs []string `json:"channelIds"`
+	Text       *string  `json:"text,omitempty"`
+	VariantID  *string  `json:"variantId,omitempty"`
+}
+
 // AdvocacyStoriesInput is the input of advocacy.stories: path, query and body fields in one struct.
 type AdvocacyStoriesInput struct {
 	ProgramID string  `json:"programId"`
 	Status    *string `json:"status,omitempty"` // one of: draft, published, archived
+}
+
+// AdvocacyStoryRemoveInput is the input of advocacy.storyRemove: path, query and body fields in one struct.
+type AdvocacyStoryRemoveInput struct {
+	ID string `json:"id"`
 }
 
 // AdvocacyStorySaveInput is the input of advocacy.storySave: path, query and body fields in one struct.
@@ -307,11 +872,70 @@ type AdvocacyStorySaveInput struct {
 	URL        *string          `json:"url,omitempty"`
 }
 
+// AdvocacyStoryStatusInput is the input of advocacy.storyStatus: path, query and body fields in one struct.
+type AdvocacyStoryStatusInput struct {
+	ID     string `json:"id"`
+	Status string `json:"status"` // one of: draft, published, archived
+}
+
+// AdvocacySuggestionDecideInput is the input of advocacy.suggestionDecide: path, query and body fields in one struct.
+type AdvocacySuggestionDecideInput struct {
+	ID          string  `json:"id"`
+	Decision    string  `json:"decision"` // one of: accept, decline
+	IntoStoryID *string `json:"intoStoryId,omitempty"`
+	Note        *string `json:"note,omitempty"`
+}
+
+// AdvocacySuggestionsInput is the input of advocacy.suggestions: path, query and body fields in one struct.
+type AdvocacySuggestionsInput struct {
+	ProgramID string  `json:"programId"`
+	Status    *string `json:"status,omitempty"` // one of: pending, accepted, declined
+}
+
+// AdvocacyTopicRemoveInput is the input of advocacy.topicRemove: path, query and body fields in one struct.
+type AdvocacyTopicRemoveInput struct {
+	ID        string `json:"id"`
+	ProgramID string `json:"programId"`
+}
+
+// AdvocacyTopicSaveInput is the input of advocacy.topicSave: path, query and body fields in one struct.
+type AdvocacyTopicSaveInput struct {
+	ID        *string `json:"id,omitempty"`
+	Name      string  `json:"name"`
+	ProgramID string  `json:"programId"`
+}
+
+// AdvocacyTopicsInput is the input of advocacy.topics: path, query and body fields in one struct.
+type AdvocacyTopicsInput struct {
+	ProgramID string `json:"programId"`
+}
+
 // AgentAskInput is the input of agent.ask: path, query and body fields in one struct.
 type AgentAskInput struct {
 	ChannelIDs []string `json:"channelIds,omitempty"`
 	Text       string   `json:"text"`
 	ThreadID   *string  `json:"threadId,omitempty"`
+}
+
+// AiCheckInput is the input of ai.check: path, query and body fields in one struct.
+type AiCheckInput struct {
+	Links   *bool            `json:"links,omitempty"`
+	Parts   []map[string]any `json:"parts"`
+	Policy  *bool            `json:"policy,omitempty"`
+	PostID  *string          `json:"postId,omitempty"`
+	Targets []map[string]any `json:"targets"`
+}
+
+// AiDraftInput is the input of ai.draft: path, query and body fields in one struct.
+type AiDraftInput struct {
+	ChannelIDs []string `json:"channelIds"`
+	Format     *string  `json:"format,omitempty"` // one of: short, long
+	Hashtags   *bool    `json:"hashtags,omitempty"`
+	MediaIDs   []string `json:"mediaIds,omitempty"`
+	Research   *bool    `json:"research,omitempty"`
+	Source     any      `json:"source"`
+	Thread     *bool    `json:"thread,omitempty"`
+	Tone       *string  `json:"tone,omitempty"` // one of: personal, company
 }
 
 // AiImageInput is the input of ai.image: path, query and body fields in one struct.
@@ -321,6 +945,21 @@ type AiImageInput struct {
 	Generator *string `json:"generator,omitempty"`
 	Prompt    string  `json:"prompt"`
 	Style     *string `json:"style,omitempty"`
+}
+
+// AiRewriteInput is the input of ai.rewrite: path, query and body fields in one struct.
+type AiRewriteInput struct {
+	Action    string  `json:"action"` // one of: shorten, expand, tone, grammar, translate, continue
+	ChannelID *string `json:"channelId,omitempty"`
+	Language  *string `json:"language,omitempty"`
+	Text      string  `json:"text"`
+	Tone      *string `json:"tone,omitempty"`
+}
+
+// AiSplitInput is the input of ai.split: path, query and body fields in one struct.
+type AiSplitInput struct {
+	ChannelID string `json:"channelId"`
+	Text      string `json:"text"`
 }
 
 // AiVideoStartInput is the input of ai.videoStart: path, query and body fields in one struct.
@@ -336,6 +975,23 @@ type AiVideoStartInput struct {
 // AiVideoStatusInput is the input of ai.videoStatus: path, query and body fields in one struct.
 type AiVideoStatusInput struct {
 	ID string `json:"id"`
+}
+
+// AiVoiceGetInput is the input of ai.voice.get: path, query and body fields in one struct.
+type AiVoiceGetInput struct {
+	ChannelID *string `json:"channelId,omitempty"`
+}
+
+// AiVoiceRegenerateInput is the input of ai.voice.regenerate: path, query and body fields in one struct.
+type AiVoiceRegenerateInput struct {
+	ChannelID *string `json:"channelId,omitempty"`
+}
+
+// AiVoiceSaveInput is the input of ai.voice.save: path, query and body fields in one struct.
+type AiVoiceSaveInput struct {
+	ChannelID *string        `json:"channelId,omitempty"`
+	Examples  []string       `json:"examples"`
+	Rules     map[string]any `json:"rules"`
 }
 
 // AiToolsAltTextInput is the input of aiTools.altText: path, query and body fields in one struct.
@@ -399,6 +1055,174 @@ type AiToolsTranslateInput struct {
 	ChannelID *string  `json:"channelId,omitempty"`
 	Languages []string `json:"languages"`
 	Text      string   `json:"text"`
+}
+
+// AiWritingAutofillGetInput is the input of aiWriting.autofill.get: path, query and body fields in one struct.
+type AiWritingAutofillGetInput struct {
+	ChannelID string `json:"channelId"`
+}
+
+// AiWritingAutofillRunInput is the input of aiWriting.autofill.run: path, query and body fields in one struct.
+type AiWritingAutofillRunInput struct {
+	ChannelID string `json:"channelId"`
+	Mode      string `json:"mode"` // one of: slot, week
+}
+
+// AiWritingAutofillSetInput is the input of aiWriting.autofill.set: path, query and body fields in one struct.
+type AiWritingAutofillSetInput struct {
+	ChannelID            string   `json:"channelId"`
+	KeepAhead            *int     `json:"keepAhead,omitempty"`
+	Mode                 string   `json:"mode"` // one of: off, week, topup
+	PublishWithoutAsking bool     `json:"publishWithoutAsking"`
+	Topics               []string `json:"topics"`
+}
+
+// AiWritingBatchInput is the input of aiWriting.batch: path, query and body fields in one struct.
+type AiWritingBatchInput struct {
+	ChannelID string         `json:"channelId"`
+	Switches  map[string]any `json:"switches,omitempty"`
+	Topics    []string       `json:"topics"`
+}
+
+// AiWritingCommandInput is the input of aiWriting.command: path, query and body fields in one struct.
+type AiWritingCommandInput struct {
+	ChannelID   *string `json:"channelId,omitempty"`
+	Command     *string `json:"command,omitempty"` // one of: rewrite, shorten, expand, tone, grammar, translate, continue, spintax, hook, hashtags, draft
+	Instruction string  `json:"instruction"`
+	Selection   *string `json:"selection,omitempty"`
+	Text        string  `json:"text"`
+}
+
+// AiWritingExtractFileInput is the input of aiWriting.extract.file: path, query and body fields in one struct.
+type AiWritingExtractFileInput struct {
+	Data string `json:"data"`
+	Mime string `json:"mime"`
+	Name string `json:"name"`
+}
+
+// AiWritingExtractURLInput is the input of aiWriting.extract.url: path, query and body fields in one struct.
+type AiWritingExtractURLInput struct {
+	URL string `json:"url"`
+}
+
+// AiWritingHooksCheckInput is the input of aiWriting.hooks.check: path, query and body fields in one struct.
+type AiWritingHooksCheckInput struct {
+	Text string `json:"text"`
+}
+
+// AiWritingHooksRunInput is the input of aiWriting.hooks.run: path, query and body fields in one struct.
+type AiWritingHooksRunInput struct {
+	Action    string  `json:"action"` // one of: ideas, hooks, rewriteHook, story, ending
+	ChannelID *string `json:"channelId,omitempty"`
+	Input     string  `json:"input"`
+}
+
+// AiWritingInstructionsSetInput is the input of aiWriting.instructions.set: path, query and body fields in one struct.
+type AiWritingInstructionsSetInput struct {
+	Command     string `json:"command"` // one of: rewrite, shorten, expand, tone, grammar, translate, continue, spintax, hook, hashtags, draft
+	Instruction string `json:"instruction"`
+	Shared      *bool  `json:"shared,omitempty"`
+}
+
+// AiWritingOwnKeySaveInput is the input of aiWriting.ownKey.save: path, query and body fields in one struct.
+type AiWritingOwnKeySaveInput struct {
+	BaseURL string `json:"baseUrl"`
+	Key     string `json:"key"`
+	Model   string `json:"model"`
+	Vision  *bool  `json:"vision,omitempty"`
+}
+
+// AiWritingPredictInput is the input of aiWriting.predict: path, query and body fields in one struct.
+type AiWritingPredictInput struct {
+	At        *string  `json:"at,omitempty"`
+	ChannelID string   `json:"channelId"`
+	MediaIDs  []string `json:"mediaIds,omitempty"`
+	Text      string   `json:"text"`
+}
+
+// AiWritingPromptsRemoveInput is the input of aiWriting.prompts.remove: path, query and body fields in one struct.
+type AiWritingPromptsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// AiWritingPromptsSaveInput is the input of aiWriting.prompts.save: path, query and body fields in one struct.
+type AiWritingPromptsSaveInput struct {
+	Body     string  `json:"body"`
+	Category *string `json:"category,omitempty"`
+	Shared   *bool   `json:"shared,omitempty"`
+	Title    string  `json:"title"`
+}
+
+// AiWritingSaveDraftsInput is the input of aiWriting.saveDrafts: path, query and body fields in one struct.
+type AiWritingSaveDraftsInput struct {
+	Items []map[string]any `json:"items"`
+}
+
+// AiWritingSpintaxInput is the input of aiWriting.spintax: path, query and body fields in one struct.
+type AiWritingSpintaxInput struct {
+	Text string `json:"text"`
+}
+
+// AiWritingStrategyDraftsInput is the input of aiWriting.strategy.drafts: path, query and body fields in one struct.
+type AiWritingStrategyDraftsInput struct {
+	Categories []string `json:"categories"`
+	ChannelIDs []string `json:"channelIds"`
+}
+
+// AiWritingStrategyProposeInput is the input of aiWriting.strategy.propose: path, query and body fields in one struct.
+type AiWritingStrategyProposeInput struct {
+	Answers map[string]any `json:"answers,omitempty"`
+	URL     *string        `json:"url,omitempty"`
+}
+
+// AiWritingTranslateInput is the input of aiWriting.translate: path, query and body fields in one struct.
+type AiWritingTranslateInput struct {
+	ChannelID *string  `json:"channelId,omitempty"`
+	Languages []string `json:"languages"`
+	Text      string   `json:"text"`
+}
+
+// AiWritingVersionsInput is the input of aiWriting.versions: path, query and body fields in one struct.
+type AiWritingVersionsInput struct {
+	Angles     *bool          `json:"angles,omitempty"`
+	Brief      string         `json:"brief"`
+	ChannelIDs []string       `json:"channelIds"`
+	Count      *int           `json:"count,omitempty"`
+	Switches   map[string]any `json:"switches,omitempty"`
+}
+
+// AiWritingVoiceLearningFeedbackInput is the input of aiWriting.voiceLearning.feedback: path, query and body fields in one struct.
+type AiWritingVoiceLearningFeedbackInput struct {
+	After     *string `json:"after,omitempty"`
+	Before    string  `json:"before"`
+	ChannelID *string `json:"channelId,omitempty"`
+	Kind      string  `json:"kind"` // one of: edited, rejected
+}
+
+// AiWritingVoiceLearningFromPostsInput is the input of aiWriting.voiceLearning.fromPosts: path, query and body fields in one struct.
+type AiWritingVoiceLearningFromPostsInput struct {
+	All       *bool   `json:"all,omitempty"`
+	ChannelID *string `json:"channelId,omitempty"`
+}
+
+// AiWritingVoiceLearningFromPostsNowInput is the input of aiWriting.voiceLearning.fromPostsNow: path, query and body fields in one struct.
+type AiWritingVoiceLearningFromPostsNowInput struct {
+	ChannelID *string `json:"channelId,omitempty"`
+}
+
+// AiWritingVoiceLearningFromWebsiteInput is the input of aiWriting.voiceLearning.fromWebsite: path, query and body fields in one struct.
+type AiWritingVoiceLearningFromWebsiteInput struct {
+	ChannelID *string `json:"channelId,omitempty"`
+	URL       string  `json:"url"`
+}
+
+// AnalyticsAllPostsInput is the input of analytics.allPosts: path, query and body fields in one struct.
+type AnalyticsAllPostsInput struct {
+	From       string   `json:"from"`
+	To         string   `json:"to"`
+	Timezone   *string  `json:"timezone,omitempty"`
+	ChannelIDs []string `json:"channelIds,omitempty"`
+	Source     *string  `json:"source,omitempty"` // one of: indrava, external, all
 }
 
 // AnalyticsAudienceInput is the input of analytics.audience: path, query and body fields in one struct.
@@ -466,6 +1290,20 @@ type AnalyticsOverviewInput struct {
 	Source     *string  `json:"source,omitempty"` // one of: indrava, external, all
 }
 
+// AnalyticsPostsLatestInput is the input of analytics.postsLatest: path, query and body fields in one struct.
+type AnalyticsPostsLatestInput struct {
+	PostIDs []string `json:"postIds"`
+}
+
+// AnalyticsReportInput is the input of analytics.report: path, query and body fields in one struct.
+type AnalyticsReportInput struct {
+	From       string   `json:"from"`
+	To         string   `json:"to"`
+	Timezone   *string  `json:"timezone,omitempty"`
+	ChannelIDs []string `json:"channelIds,omitempty"`
+	Source     *string  `json:"source,omitempty"` // one of: indrava, external, all
+}
+
 // AnalyticsTagsInput is the input of analytics.tags: path, query and body fields in one struct.
 type AnalyticsTagsInput struct {
 	From       string   `json:"from"`
@@ -483,6 +1321,48 @@ type AnalyticsTopPostsInput struct {
 	ChannelIDs []string `json:"channelIds,omitempty"`
 	Source     *string  `json:"source,omitempty"` // one of: indrava, external, all
 	Limit      *int     `json:"limit,omitempty"`
+}
+
+// AnalyticsPrefsAddAnnotationInput is the input of analyticsPrefs.addAnnotation: path, query and body fields in one struct.
+type AnalyticsPrefsAddAnnotationInput struct {
+	ChannelID *string `json:"channelId,omitempty"`
+	Day       string  `json:"day"`
+	Note      string  `json:"note"`
+}
+
+// AnalyticsPrefsAnnotationsInput is the input of analyticsPrefs.annotations: path, query and body fields in one struct.
+type AnalyticsPrefsAnnotationsInput struct {
+	From      string  `json:"from"`
+	To        string  `json:"to"`
+	ChannelID *string `json:"channelId,omitempty"`
+}
+
+// AnalyticsPrefsRefreshTakeawayInput is the input of analyticsPrefs.refreshTakeaway: path, query and body fields in one struct.
+type AnalyticsPrefsRefreshTakeawayInput struct {
+	ChannelID string `json:"channelId"`
+}
+
+// AnalyticsPrefsRemoveAnnotationInput is the input of analyticsPrefs.removeAnnotation: path, query and body fields in one struct.
+type AnalyticsPrefsRemoveAnnotationInput struct {
+	ID string `json:"id"`
+}
+
+// AnalyticsPrefsRemoveGoalInput is the input of analyticsPrefs.removeGoal: path, query and body fields in one struct.
+type AnalyticsPrefsRemoveGoalInput struct {
+	Metric string `json:"metric"`
+}
+
+// AnalyticsPrefsSaveMetricSetInput is the input of analyticsPrefs.saveMetricSet: path, query and body fields in one struct.
+type AnalyticsPrefsSaveMetricSetInput struct {
+	Columns []string `json:"columns"`
+	Tiles   []string `json:"tiles"`
+}
+
+// AnalyticsPrefsSetGoalInput is the input of analyticsPrefs.setGoal: path, query and body fields in one struct.
+type AnalyticsPrefsSetGoalInput struct {
+	Days   any     `json:"days"`
+	Metric string  `json:"metric"` // one of: engagement, impressions, clicks, followers, posts
+	Target float64 `json:"target"`
 }
 
 // ApprovalsDecideInput is the input of approvals.decide: path, query and body fields in one struct.
@@ -508,11 +1388,34 @@ type ApprovalsListInput struct {
 	Step       *int    `json:"step,omitempty"`
 }
 
+// ApprovalsRecordElsewhereInput is the input of approvals.recordElsewhere: path, query and body fields in one struct.
+type ApprovalsRecordElsewhereInput struct {
+	By     *string `json:"by,omitempty"`
+	Note   string  `json:"note"`
+	PostID string  `json:"postId"`
+}
+
 // ApprovalsRequestManyInput is the input of approvals.requestMany: path, query and body fields in one struct.
 type ApprovalsRequestManyInput struct {
 	PostIDs         []string `json:"postIds"`
 	RequestApproval *bool    `json:"requestApproval,omitempty"`
 	WorkflowID      *string  `json:"workflowId,omitempty"`
+}
+
+// ApprovalsSettingsGetInput is the input of approvals.settings.get: path, query and body fields in one struct.
+type ApprovalsSettingsGetInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+}
+
+// ApprovalsSettingsSetInput is the input of approvals.settings.set: path, query and body fields in one struct.
+type ApprovalsSettingsSetInput struct {
+	ApproverIDs             []string `json:"approverIds,omitempty"`
+	ClientID                *string  `json:"clientId,omitempty"`
+	EditLock                *string  `json:"editLock,omitempty"` // one of: reapprove, lock
+	GraceHours              *int     `json:"graceHours,omitempty"`
+	Mode                    *string  `json:"mode"`             // one of: none, one, all
+	Policy                  *string  `json:"policy,omitempty"` // one of: required, optional, auto
+	RescheduleNeedsApproval *bool    `json:"rescheduleNeedsApproval,omitempty"`
 }
 
 // ApprovalsSubmitInput is the input of approvals.submit: path, query and body fields in one struct.
@@ -528,11 +1431,40 @@ type ApprovalsWithdrawInput struct {
 	PostID string `json:"postId"`
 }
 
+// ApprovalsWorkflowsRemoveInput is the input of approvals.workflows.remove: path, query and body fields in one struct.
+type ApprovalsWorkflowsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ApprovalsWorkflowsSaveInput is the input of approvals.workflows.save: path, query and body fields in one struct.
+type ApprovalsWorkflowsSaveInput struct {
+	ClientID   *string          `json:"clientId,omitempty"`
+	GraceHours *int             `json:"graceHours,omitempty"`
+	ID         *string          `json:"id,omitempty"`
+	IsDefault  *bool            `json:"isDefault,omitempty"`
+	Name       string           `json:"name"`
+	Policy     *string          `json:"policy,omitempty"` // one of: required, optional, auto
+	Steps      []map[string]any `json:"steps"`
+}
+
+// AuditListInput is the input of audit.list: path, query and body fields in one struct.
+type AuditListInput struct {
+	ActorID *string `json:"actorId,omitempty"`
+	Action  *string `json:"action,omitempty"` // one of: post.created, post.scheduled, post.rescheduled, post.published, post.failed, channel.connected, channel.removed, approval.decided
+	Cursor  *string `json:"cursor,omitempty"`
+}
+
 // AutomationsContactsInput is the input of automations.contacts: path, query and body fields in one struct.
 type AutomationsContactsInput struct {
 	Q      *string `json:"q,omitempty"`
 	RuleID *string `json:"ruleId,omitempty"`
 	Limit  *int    `json:"limit,omitempty"`
+}
+
+// AutomationsContactsCsvInput is the input of automations.contactsCsv: path, query and body fields in one struct.
+type AutomationsContactsCsvInput struct {
+	Q      *string `json:"q,omitempty"`
+	RuleID *string `json:"ruleId,omitempty"`
 }
 
 // AutomationsDeletePublishedInput is the input of automations.deletePublished: path, query and body fields in one struct.
@@ -554,6 +1486,11 @@ type AutomationsFollowUpsInput struct {
 	To   string `json:"to"`
 }
 
+// AutomationsForPostInput is the input of automations.forPost: path, query and body fields in one struct.
+type AutomationsForPostInput struct {
+	PostID string `json:"postId"`
+}
+
 // AutomationsHistoryInput is the input of automations.history: path, query and body fields in one struct.
 type AutomationsHistoryInput struct {
 	RuleID *string `json:"ruleId,omitempty"`
@@ -564,15 +1501,37 @@ type AutomationsHistoryInput struct {
 	Before *string `json:"before,omitempty"`
 }
 
+// AutomationsJobsForPostInput is the input of automations.jobsForPost: path, query and body fields in one struct.
+type AutomationsJobsForPostInput struct {
+	PostID string `json:"postId"`
+}
+
+// AutomationsPickInput is the input of automations.pick: path, query and body fields in one struct.
+type AutomationsPickInput struct {
+	RuleID string `json:"ruleId"`
+	Picked bool   `json:"picked"`
+	PostID string `json:"postId"`
+}
+
 // AutomationsPostRankingInput is the input of automations.postRanking: path, query and body fields in one struct.
 type AutomationsPostRankingInput struct {
 	RuleID *string `json:"ruleId,omitempty"`
 	Limit  *int    `json:"limit,omitempty"`
 }
 
+// AutomationsRecapInput is the input of automations.recap: path, query and body fields in one struct.
+type AutomationsRecapInput struct {
+	RuleID string `json:"ruleId"`
+}
+
 // AutomationsRemoveInput is the input of automations.remove: path, query and body fields in one struct.
 type AutomationsRemoveInput struct {
 	ID string `json:"id"`
+}
+
+// AutomationsReorderInput is the input of automations.reorder: path, query and body fields in one struct.
+type AutomationsReorderInput struct {
+	IDs []string `json:"ids"`
 }
 
 // AutomationsRunsInput is the input of automations.runs: path, query and body fields in one struct.
@@ -592,11 +1551,241 @@ type AutomationsSaveInput struct {
 	Trigger    any            `json:"trigger"`
 }
 
+// AutomationsSaveRuleInput is the input of automations.saveRule: path, query and body fields in one struct.
+type AutomationsSaveRuleInput struct {
+	ChannelID  *string        `json:"channelId,omitempty"`
+	Conditions map[string]any `json:"conditions,omitempty"`
+	Enabled    *bool          `json:"enabled,omitempty"`
+	ID         *string        `json:"id,omitempty"`
+	Name       string         `json:"name"`
+	QuietHours map[string]any `json:"quietHours,omitempty"`
+	Spec       map[string]any `json:"spec"`
+	Trigger    any            `json:"trigger"`
+}
+
+// AutomationsSetDefaultsInput is the input of automations.setDefaults: path, query and body fields in one struct.
+type AutomationsSetDefaultsInput struct {
+	ChannelID string   `json:"channelId"`
+	RuleIDs   []string `json:"ruleIds"`
+}
+
+// AutomationsTestInput is the input of automations.test: path, query and body fields in one struct.
+type AutomationsTestInput struct {
+	Action     any            `json:"action"`
+	ChannelID  *string        `json:"channelId,omitempty"`
+	Conditions map[string]any `json:"conditions"`
+	Enabled    *bool          `json:"enabled,omitempty"`
+	ID         *string        `json:"id,omitempty"`
+	Name       string         `json:"name"`
+	QuietHours map[string]any `json:"quietHours,omitempty"`
+	Text       *string        `json:"text,omitempty"`
+	Trigger    any            `json:"trigger"`
+}
+
+// BillingPreviewInput is the input of billing.preview: path, query and body fields in one struct.
+type BillingPreviewInput struct {
+	Plan     string  `json:"plan"`               // one of: solo, team, agency
+	Interval *string `json:"interval,omitempty"` // one of: month, year
+}
+
+// BioCloneInput is the input of bio.clone: path, query and body fields in one struct.
+type BioCloneInput struct {
+	ID   string `json:"id"`
+	Slug string `json:"slug"`
+}
+
+// BioImportLinktreeInput is the input of bio.importLinktree: path, query and body fields in one struct.
+type BioImportLinktreeInput struct {
+	Name string `json:"name"`
+}
+
+// BioImportPostsInput is the input of bio.importPosts: path, query and body fields in one struct.
+type BioImportPostsInput struct {
+	ChannelID string `json:"channelId"`
+}
+
+// BioPostLinksInput is the input of bio.postLinks: path, query and body fields in one struct.
+type BioPostLinksInput struct {
+	PostID string `json:"postId"`
+}
+
+// BioPreviewInput is the input of bio.preview: path, query and body fields in one struct.
+type BioPreviewInput struct {
+	AvatarMediaID *string        `json:"avatarMediaId"`
+	Bio           string         `json:"bio"`
+	Blocks        []any          `json:"blocks"`
+	Design        map[string]any `json:"design,omitempty"`
+	Seo           map[string]any `json:"seo,omitempty"`
+	Theme         string         `json:"theme"` // one of: paper, ink, sunset, forest, ocean, rose, lavender, mono, midnight, sand, mint, candy, slate, neon, coffee, sky
+	Title         string         `json:"title"`
+}
+
+// BioRemoveInput is the input of bio.remove: path, query and body fields in one struct.
+type BioRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// BioRemoveSignupInput is the input of bio.removeSignup: path, query and body fields in one struct.
+type BioRemoveSignupInput struct {
+	ID string `json:"id"`
+}
+
+// BioSaveInput is the input of bio.save: path, query and body fields in one struct.
+type BioSaveInput struct {
+	AvatarMediaID *string        `json:"avatarMediaId"`
+	Bio           string         `json:"bio"`
+	Blocks        []any          `json:"blocks"`
+	ClientID      *string        `json:"clientId"`
+	Design        map[string]any `json:"design,omitempty"`
+	ID            *string        `json:"id,omitempty"`
+	Mailchimp     map[string]any `json:"mailchimp,omitempty"`
+	Published     bool           `json:"published"`
+	Seo           map[string]any `json:"seo,omitempty"`
+	Slug          string         `json:"slug"`
+	Theme         string         `json:"theme"` // one of: paper, ink, sunset, forest, ocean, rose, lavender, mono, midnight, sand, mint, candy, slate, neon, coffee, sky
+	Title         string         `json:"title"`
+}
+
+// BioSetPostLinksInput is the input of bio.setPostLinks: path, query and body fields in one struct.
+type BioSetPostLinksInput struct {
+	PostID string           `json:"postId"`
+	InGrid *bool            `json:"inGrid,omitempty"`
+	Links  []map[string]any `json:"links"`
+}
+
+// BioSignupsInput is the input of bio.signups: path, query and body fields in one struct.
+type BioSignupsInput struct {
+	ID     string `json:"id"`
+	Limit  *int   `json:"limit,omitempty"`
+	Offset *int   `json:"offset,omitempty"`
+}
+
+// BioSignupsCsvInput is the input of bio.signupsCsv: path, query and body fields in one struct.
+type BioSignupsCsvInput struct {
+	ID string `json:"id"`
+}
+
 // BioStatsInput is the input of bio.stats: path, query and body fields in one struct.
 type BioStatsInput struct {
 	ID   string `json:"id"`
 	From string `json:"from"`
 	To   string `json:"to"`
+}
+
+// BioStatsCsvInput is the input of bio.statsCsv: path, query and body fields in one struct.
+type BioStatsCsvInput struct {
+	ID   string `json:"id"`
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// BoardAssignInput is the input of board.assign: path, query and body fields in one struct.
+type BoardAssignInput struct {
+	AssigneeID *string  `json:"assigneeId"`
+	PostIDs    []string `json:"postIds"`
+}
+
+// BoardAssignmentsInput is the input of board.assignments: path, query and body fields in one struct.
+type BoardAssignmentsInput struct {
+	PostIDs []string `json:"postIds"`
+}
+
+// BoardFreeSlotsInput is the input of board.freeSlots: path, query and body fields in one struct.
+type BoardFreeSlotsInput struct {
+	ChannelID string   `json:"channelId"`
+	Count     int      `json:"count"`
+	Except    []string `json:"except,omitempty"`
+}
+
+// BoardGridInput is the input of board.grid: path, query and body fields in one struct.
+type BoardGridInput struct {
+	ChannelID string `json:"channelId"`
+	Limit     *int   `json:"limit,omitempty"`
+}
+
+// BoardSetStageInput is the input of board.setStage: path, query and body fields in one struct.
+type BoardSetStageInput struct {
+	PostIDs []string `json:"postIds"`
+	StageID *string  `json:"stageId"`
+}
+
+// BoardStageRemoveInput is the input of board.stageRemove: path, query and body fields in one struct.
+type BoardStageRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// BoardStageReorderInput is the input of board.stageReorder: path, query and body fields in one struct.
+type BoardStageReorderInput struct {
+	IDs []string `json:"ids"`
+}
+
+// BoardStageSaveInput is the input of board.stageSave: path, query and body fields in one struct.
+type BoardStageSaveInput struct {
+	Color *string `json:"color,omitempty"`
+	ID    *string `json:"id,omitempty"`
+	Name  string  `json:"name"`
+}
+
+// BrandKitGetInput is the input of brandKit.get: path, query and body fields in one struct.
+type BrandKitGetInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+}
+
+// BrandKitResetInput is the input of brandKit.reset: path, query and body fields in one struct.
+type BrandKitResetInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+}
+
+// BrandKitSaveInput is the input of brandKit.save: path, query and body fields in one struct.
+type BrandKitSaveInput struct {
+	AvatarMediaID *string        `json:"avatarMediaId"`
+	BodyFont      *string        `json:"bodyFont"` // one of: inter, poppins, montserrat, roboto, open-sans, dm-sans, space-grotesk, oswald, bebas-neue, playfair-display, merriweather, lora, source-serif, caveat, fira-code
+	ClientID      *string        `json:"clientId,omitempty"`
+	Colors        map[string]any `json:"colors"`
+	Handle        *string        `json:"handle"`
+	HeadingFont   *string        `json:"headingFont"` // one of: inter, poppins, montserrat, roboto, open-sans, dm-sans, space-grotesk, oswald, bebas-neue, playfair-display, merriweather, lora, source-serif, caveat, fira-code
+	LogoMediaID   *string        `json:"logoMediaId"`
+	Name          *string        `json:"name"`
+}
+
+// BrandingClearInput is the input of branding.clear: path, query and body fields in one struct.
+type BrandingClearInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+}
+
+// BrandingSaveInput is the input of branding.save: path, query and body fields in one struct.
+type BrandingSaveInput struct {
+	AccentDark       *string  `json:"accentDark"`
+	AccentLight      *string  `json:"accentLight"`
+	ClientID         *string  `json:"clientId,omitempty"`
+	ConnectProviders []string `json:"connectProviders"`
+	FaviconURL       *string  `json:"faviconUrl"`
+	HideIndrava      bool     `json:"hideIndrava"`
+	LogoURL          *string  `json:"logoUrl"`
+	Name             *string  `json:"name"`
+	SupportEmail     *string  `json:"supportEmail"`
+}
+
+// BrandingSettingsInput is the input of branding.settings: path, query and body fields in one struct.
+type BrandingSettingsInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+}
+
+// BroadcastsCampaignsHistoryInput is the input of broadcasts.campaigns.history: path, query and body fields in one struct.
+type BroadcastsCampaignsHistoryInput struct {
+	CampaignID string `json:"campaignId"`
+}
+
+// BroadcastsCampaignsRemoveInput is the input of broadcasts.campaigns.remove: path, query and body fields in one struct.
+type BroadcastsCampaignsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// BroadcastsCampaignsSaveInput is the input of broadcasts.campaigns.save: path, query and body fields in one struct.
+type BroadcastsCampaignsSaveInput struct {
+	ID        *string        `json:"id,omitempty"`
+	Name      string         `json:"name"`
+	Variables map[string]any `json:"variables,omitempty"`
 }
 
 // BroadcastsGroupsChangeInput is the input of broadcasts.groups.change: path, query and body fields in one struct.
@@ -612,6 +1801,22 @@ type BroadcastsGroupsMembersInput struct {
 	PartnerIDs []string `json:"partnerIds"`
 }
 
+// BroadcastsGroupsPatchInput is the input of broadcasts.groups.patch: path, query and body fields in one struct.
+type BroadcastsGroupsPatchInput struct {
+	ID                       string         `json:"id"`
+	AllowPartnerPingEveryone *bool          `json:"allowPartnerPingEveryone,omitempty"`
+	AvatarURL                *string        `json:"avatarUrl,omitempty"`
+	ClientID                 *string        `json:"clientId,omitempty"`
+	Description              *string        `json:"description,omitempty"`
+	EmbedColor               *int           `json:"embedColor,omitempty"`
+	EmbedFooter              *string        `json:"embedFooter,omitempty"`
+	EmbedImage               *string        `json:"embedImage,omitempty"`
+	Name                     *string        `json:"name,omitempty"`
+	TestWebhook              *string        `json:"testWebhook,omitempty"`
+	Username                 *string        `json:"username,omitempty"`
+	Variables                map[string]any `json:"variables,omitempty"`
+}
+
 // BroadcastsGroupsRemoveInput is the input of broadcasts.groups.remove: path, query and body fields in one struct.
 type BroadcastsGroupsRemoveInput struct {
 	ID string `json:"id"`
@@ -619,11 +1824,18 @@ type BroadcastsGroupsRemoveInput struct {
 
 // BroadcastsGroupsSaveInput is the input of broadcasts.groups.save: path, query and body fields in one struct.
 type BroadcastsGroupsSaveInput struct {
-	ClientID    *string        `json:"clientId,omitempty"`
-	Description *string        `json:"description,omitempty"`
-	ID          *string        `json:"id,omitempty"`
-	Name        string         `json:"name"`
-	Variables   map[string]any `json:"variables,omitempty"`
+	AllowPartnerPingEveryone *bool          `json:"allowPartnerPingEveryone,omitempty"`
+	AvatarURL                *string        `json:"avatarUrl,omitempty"`
+	ClientID                 *string        `json:"clientId,omitempty"`
+	Description              *string        `json:"description,omitempty"`
+	EmbedColor               *int           `json:"embedColor,omitempty"`
+	EmbedFooter              *string        `json:"embedFooter,omitempty"`
+	EmbedImage               *string        `json:"embedImage,omitempty"`
+	ID                       *string        `json:"id,omitempty"`
+	Name                     string         `json:"name"`
+	TestWebhook              *string        `json:"testWebhook,omitempty"`
+	Username                 *string        `json:"username,omitempty"`
+	Variables                map[string]any `json:"variables,omitempty"`
 }
 
 // BroadcastsImportInput is the input of broadcasts.import: path, query and body fields in one struct.
@@ -664,6 +1876,18 @@ type BroadcastsMessagesVersionsInput struct {
 	ID string `json:"id"`
 }
 
+// BroadcastsPartnersBulkInput is the input of broadcasts.partners.bulk: path, query and body fields in one struct.
+type BroadcastsPartnersBulkInput struct {
+	IDs []string       `json:"ids"`
+	Set map[string]any `json:"set"`
+}
+
+// BroadcastsPartnersCheckInput is the input of broadcasts.partners.check: path, query and body fields in one struct.
+type BroadcastsPartnersCheckInput struct {
+	GroupID *string  `json:"groupId,omitempty"`
+	IDs     []string `json:"ids,omitempty"`
+}
+
 // BroadcastsPartnersExportInput is the input of broadcasts.partners.export: path, query and body fields in one struct.
 type BroadcastsPartnersExportInput struct {
 	Format  *string `json:"format,omitempty"` // one of: csv, json
@@ -675,6 +1899,24 @@ type BroadcastsPartnersImportInput struct {
 	ClientID *string `json:"clientId,omitempty"`
 	Data     string  `json:"data"`
 	Format   string  `json:"format"` // one of: csv, json
+}
+
+// BroadcastsPartnersPatchInput is the input of broadcasts.partners.patch: path, query and body fields in one struct.
+type BroadcastsPartnersPatchInput struct {
+	ID           string         `json:"id"`
+	AvatarURL    *string        `json:"avatarUrl,omitempty"`
+	ClientID     *string        `json:"clientId,omitempty"`
+	Enabled      *bool          `json:"enabled,omitempty"`
+	Locale       *string        `json:"locale,omitempty"`
+	Name         *string        `json:"name,omitempty"`
+	Notes        *string        `json:"notes,omitempty"`
+	PingEveryone *bool          `json:"pingEveryone,omitempty"`
+	PingHere     *bool          `json:"pingHere,omitempty"`
+	RoleIDs      []string       `json:"roleIds,omitempty"`
+	Server       *string        `json:"server,omitempty"`
+	Username     *string        `json:"username,omitempty"`
+	Variables    map[string]any `json:"variables,omitempty"`
+	Webhook      *string        `json:"webhook,omitempty"`
 }
 
 // BroadcastsPartnersRemoveInput is the input of broadcasts.partners.remove: path, query and body fields in one struct.
@@ -732,9 +1974,23 @@ type BroadcastsPreviewInput struct {
 	CampaignVariables map[string]any   `json:"campaignVariables,omitempty"`
 	Embeds            []map[string]any `json:"embeds,omitempty"`
 	GroupID           *string          `json:"groupId,omitempty"`
+	MessageID         *string          `json:"messageId,omitempty"`
 	PartnerID         string           `json:"partnerId"`
 	Text              *string          `json:"text,omitempty"`
 	ThreadName        *string          `json:"threadName,omitempty"`
+}
+
+// BroadcastsSendTestInput is the input of broadcasts.sendTest: path, query and body fields in one struct.
+type BroadcastsSendTestInput struct {
+	Buttons    []map[string]any `json:"buttons,omitempty"`
+	CampaignID *string          `json:"campaignId,omitempty"`
+	Embeds     []map[string]any `json:"embeds,omitempty"`
+	GroupID    string           `json:"groupId"`
+	MessageID  *string          `json:"messageId,omitempty"`
+	PostID     *string          `json:"postId,omitempty"`
+	Sample     *int             `json:"sample,omitempty"`
+	Text       *string          `json:"text,omitempty"`
+	ThreadName *string          `json:"threadName,omitempty"`
 }
 
 // BroadcastsSendsListInput is the input of broadcasts.sends.list: path, query and body fields in one struct.
@@ -779,6 +2035,15 @@ type BroadcastsWebhooksUpdateInput struct {
 	Webhook *string `json:"webhook,omitempty"`
 }
 
+// BulkCreateRowInput is the input of bulk.createRow: path, query and body fields in one struct.
+type BulkCreateRowInput struct {
+	Format   *string        `json:"format,omitempty"` // one of: YYYY-MM-DD HH:mm, DD/MM/YYYY, MM/DD/YYYY, ISO
+	Key      string         `json:"key"`
+	Mode     *string        `json:"mode,omitempty"` // one of: draft, schedule, queue
+	Row      map[string]any `json:"row"`
+	Timezone *string        `json:"timezone,omitempty"`
+}
+
 // BulkExportInput is the input of bulk.export: path, query and body fields in one struct.
 type BulkExportInput struct {
 	Format     *string  `json:"format,omitempty"` // one of: YYYY-MM-DD HH:mm, DD/MM/YYYY, MM/DD/YYYY, ISO
@@ -803,9 +2068,115 @@ type BulkImportInput struct {
 	Timezone     *string          `json:"timezone,omitempty"`
 }
 
+// BulkLinksInput is the input of bulk.links: path, query and body fields in one struct.
+type BulkLinksInput struct {
+	URLs []string `json:"urls"`
+}
+
+// BulkPinterestInput is the input of bulk.pinterest: path, query and body fields in one struct.
+type BulkPinterestInput struct {
+	Action          string         `json:"action"` // one of: draft, schedule
+	BatchKey        *string        `json:"batchKey,omitempty"`
+	ChannelIDs      []string       `json:"channelIds"`
+	ClientID        *string        `json:"clientId,omitempty"`
+	DryRun          *bool          `json:"dryRun,omitempty"`
+	IntervalMinutes int            `json:"intervalMinutes"`
+	Link            *string        `json:"link,omitempty"`
+	MediaIDs        []string       `json:"mediaIds,omitempty"`
+	RepeatDays      *int           `json:"repeatDays,omitempty"`
+	Settings        map[string]any `json:"settings,omitempty"`
+	StartAt         string         `json:"startAt"`
+	TagIDs          []string       `json:"tagIds,omitempty"`
+	Text            *string        `json:"text,omitempty"`
+}
+
 // BulkTemplateInput is the input of bulk.template: path, query and body fields in one struct.
 type BulkTemplateInput struct {
 	Format *string `json:"format,omitempty"` // one of: YYYY-MM-DD HH:mm, DD/MM/YYYY, MM/DD/YYYY, ISO
+}
+
+// BulkValidateInput is the input of bulk.validate: path, query and body fields in one struct.
+type BulkValidateInput struct {
+	Csv      *string          `json:"csv,omitempty"`
+	Format   *string          `json:"format,omitempty"` // one of: YYYY-MM-DD HH:mm, DD/MM/YYYY, MM/DD/YYYY, ISO
+	Mode     *string          `json:"mode,omitempty"`   // one of: draft, schedule, queue
+	Rows     []map[string]any `json:"rows,omitempty"`
+	Timezone *string          `json:"timezone,omitempty"`
+}
+
+// CampaignsAttachInput is the input of campaigns.attach: path, query and body fields in one struct.
+type CampaignsAttachInput struct {
+	CampaignID string   `json:"campaignId"`
+	PostIDs    []string `json:"postIds"`
+}
+
+// CampaignsDetachInput is the input of campaigns.detach: path, query and body fields in one struct.
+type CampaignsDetachInput struct {
+	CampaignID string   `json:"campaignId"`
+	PostIDs    []string `json:"postIds"`
+}
+
+// CampaignsForPostsInput is the input of campaigns.forPosts: path, query and body fields in one struct.
+type CampaignsForPostsInput struct {
+	PostIDs []string `json:"postIds"`
+}
+
+// CampaignsGetInput is the input of campaigns.get: path, query and body fields in one struct.
+type CampaignsGetInput struct {
+	ID string `json:"id"`
+}
+
+// CampaignsInsightsInput is the input of campaigns.insights: path, query and body fields in one struct.
+type CampaignsInsightsInput struct {
+	ID string `json:"id"`
+}
+
+// CampaignsRemoveInput is the input of campaigns.remove: path, query and body fields in one struct.
+type CampaignsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// CampaignsSaveInput is the input of campaigns.save: path, query and body fields in one struct.
+type CampaignsSaveInput struct {
+	Brief       *string          `json:"brief,omitempty"`
+	ClientID    *string          `json:"clientId,omitempty"`
+	Color       *string          `json:"color,omitempty"`
+	EndsOn      *string          `json:"endsOn,omitempty"`
+	Goals       []map[string]any `json:"goals,omitempty"`
+	ID          *string          `json:"id,omitempty"`
+	Insights    *string          `json:"insights,omitempty"`
+	Name        string           `json:"name"`
+	Networks    []string         `json:"networks,omitempty"`
+	OwnerID     *string          `json:"ownerId,omitempty"`
+	StartsOn    *string          `json:"startsOn,omitempty"`
+	UtmCampaign *string          `json:"utmCampaign,omitempty"`
+	Variables   map[string]any   `json:"variables,omitempty"`
+}
+
+// CampaignsShareInput is the input of campaigns.share: path, query and body fields in one struct.
+type CampaignsShareInput struct {
+	ID string `json:"id"`
+}
+
+// CampaignsUnshareInput is the input of campaigns.unshare: path, query and body fields in one struct.
+type CampaignsUnshareInput struct {
+	ID string `json:"id"`
+}
+
+// ChannelMoveMoveInput is the input of channelMove.move: path, query and body fields in one struct.
+type ChannelMoveMoveInput struct {
+	ChannelIDs  []string `json:"channelIds"`
+	WorkspaceID string   `json:"workspaceId"`
+}
+
+// ChannelMoveOptionsInput is the input of channelMove.options: path, query and body fields in one struct.
+type ChannelMoveOptionsInput struct {
+	ChannelIDs []string `json:"channelIds"`
+}
+
+// ChannelMoveWorkspaceInput is the input of channelMove.workspace: path, query and body fields in one struct.
+type ChannelMoveWorkspaceInput struct {
+	Name string `json:"name"`
 }
 
 // ChannelSetsRemoveInput is the input of channelSets.remove: path, query and body fields in one struct.
@@ -840,6 +2211,14 @@ type ChannelsEnableInput struct {
 // ChannelsFieldOptionsInput is the input of channels.fieldOptions: path, query and body fields in one struct.
 type ChannelsFieldOptionsInput struct {
 	ChannelID string         `json:"channelId"`
+	Field     *string        `json:"field,omitempty"`
+	Query     *string        `json:"query,omitempty"`
+	Settings  map[string]any `json:"settings,omitempty"`
+}
+
+// ChannelsFieldOptionsQueryInput is the input of channels.fieldOptionsQuery: path, query and body fields in one struct.
+type ChannelsFieldOptionsQueryInput struct {
+	ChannelID string         `json:"channelId"`
 	Field     string         `json:"field"`
 	Query     *string        `json:"query,omitempty"`
 	Settings  map[string]any `json:"settings,omitempty"`
@@ -858,6 +2237,8 @@ type ChannelsImpactInput struct {
 // ChannelsListInput is the input of channels.list: path, query and body fields in one struct.
 type ChannelsListInput struct {
 	ClientID *string `json:"clientId,omitempty"`
+	Provider *string `json:"provider,omitempty"`
+	Status   *string `json:"status,omitempty"` // one of: active, needs_reauth, disabled
 }
 
 // ChannelsRemoveInput is the input of channels.remove: path, query and body fields in one struct.
@@ -867,8 +2248,9 @@ type ChannelsRemoveInput struct {
 
 // ChannelsRenameInput is the input of channels.rename: path, query and body fields in one struct.
 type ChannelsRenameInput struct {
-	ID   string  `json:"id"`
-	Name *string `json:"name"`
+	ID       string         `json:"id"`
+	Defaults map[string]any `json:"defaults,omitempty"`
+	Name     *string        `json:"name,omitempty"`
 }
 
 // ChannelsSetPreferencesInput is the input of channels.setPreferences: path, query and body fields in one struct.
@@ -877,10 +2259,42 @@ type ChannelsSetPreferencesInput struct {
 	Settings map[string]any `json:"settings"`
 }
 
+// ChannelsSetPrivateInput is the input of channels.setPrivate: path, query and body fields in one struct.
+type ChannelsSetPrivateInput struct {
+	ID      string `json:"id"`
+	Private bool   `json:"private"`
+}
+
 // ChannelsUpdateCredentialsInput is the input of channels.updateCredentials: path, query and body fields in one struct.
 type ChannelsUpdateCredentialsInput struct {
 	ID          string         `json:"id"`
 	Credentials map[string]any `json:"credentials"`
+}
+
+// ClientsAssignInput is the input of clients.assign: path, query and body fields in one struct.
+type ClientsAssignInput struct {
+	ChannelIDs []string `json:"channelIds,omitempty"`
+	ClientID   *string  `json:"clientId"`
+	DryRun     *bool    `json:"dryRun,omitempty"`
+	MessageIDs []string `json:"messageIds,omitempty"`
+	PostIDs    []string `json:"postIds,omitempty"`
+}
+
+// ClientsMembersSetInput is the input of clients.members.set: path, query and body fields in one struct.
+type ClientsMembersSetInput struct {
+	UserID    string   `json:"userId"`
+	ClientIDs []string `json:"clientIds"`
+}
+
+// ClientsRemoveInput is the input of clients.remove: path, query and body fields in one struct.
+type ClientsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ClientsSaveInput is the input of clients.save: path, query and body fields in one struct.
+type ClientsSaveInput struct {
+	ID   *string `json:"id,omitempty"`
+	Name string  `json:"name"`
 }
 
 // CommentsAddInput is the input of comments.add: path, query and body fields in one struct.
@@ -938,6 +2352,80 @@ type CompetitorsAddInput struct {
 	Network  string  `json:"network"`
 }
 
+// CompetitorsDetailInput is the input of competitors.detail: path, query and body fields in one struct.
+type CompetitorsDetailInput struct {
+	ID string `json:"id"`
+}
+
+// CompetitorsRefreshInput is the input of competitors.refresh: path, query and body fields in one struct.
+type CompetitorsRefreshInput struct {
+	ID string `json:"id"`
+}
+
+// CompetitorsRemoveInput is the input of competitors.remove: path, query and body fields in one struct.
+type CompetitorsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// CompetitorsStarInput is the input of competitors.star: path, query and body fields in one struct.
+type CompetitorsStarInput struct {
+	ID      string `json:"id"`
+	Starred bool   `json:"starred"`
+}
+
+// ComposeLinkCardInput is the input of compose.linkCard: path, query and body fields in one struct.
+type ComposeLinkCardInput struct {
+	URL string `json:"url"`
+}
+
+// ComposeMediaProblemsInput is the input of compose.mediaProblems: path, query and body fields in one struct.
+type ComposeMediaProblemsInput struct {
+	Targets []map[string]any `json:"targets"`
+}
+
+// ComposeStaggerInput is the input of compose.stagger: path, query and body fields in one struct.
+type ComposeStaggerInput struct {
+	PostID     string   `json:"postId"`
+	ChannelIDs []string `json:"channelIds"`
+	Minutes    int      `json:"minutes"`
+}
+
+// ComposePrefsRemoveFinisherInput is the input of composePrefs.removeFinisher: path, query and body fields in one struct.
+type ComposePrefsRemoveFinisherInput struct {
+	ID string `json:"id"`
+}
+
+// ComposePrefsSaveChannelDefaultInput is the input of composePrefs.saveChannelDefault: path, query and body fields in one struct.
+type ComposePrefsSaveChannelDefaultInput struct {
+	ChannelID string         `json:"channelId"`
+	Settings  map[string]any `json:"settings"`
+}
+
+// ComposePrefsSaveFinisherInput is the input of composePrefs.saveFinisher: path, query and body fields in one struct.
+type ComposePrefsSaveFinisherInput struct {
+	ID   *string `json:"id,omitempty"`
+	Name string  `json:"name"`
+	Text string  `json:"text"`
+}
+
+// ComposePrefsSetInput is the input of composePrefs.set: path, query and body fields in one struct.
+type ComposePrefsSetInput struct {
+	DefaultAction *string `json:"defaultAction,omitempty"` // one of: schedule, queue, now
+	Device        *string `json:"device,omitempty"`        // one of: mobile, desktop
+	Focus         *bool   `json:"focus,omitempty"`
+	SkinTone      *int    `json:"skinTone,omitempty"`
+}
+
+// ComposePrefsSetUndoInput is the input of composePrefs.setUndo: path, query and body fields in one struct.
+type ComposePrefsSetUndoInput struct {
+	UndoSeconds int `json:"undoSeconds"`
+}
+
+// ConnectionsClientInput is the input of connections.client: path, query and body fields in one struct.
+type ConnectionsClientInput struct {
+	Provider string `json:"provider"`
+}
+
 // ConnectionsCompleteInput is the input of connections.complete: path, query and body fields in one struct.
 type ConnectionsCompleteInput struct {
 	ConnectionID string   `json:"connectionId"`
@@ -947,8 +2435,15 @@ type ConnectionsCompleteInput struct {
 // ConnectionsInviteLinkCreateInput is the input of connections.inviteLink.create: path, query and body fields in one struct.
 type ConnectionsInviteLinkCreateInput struct {
 	ClientID    *string `json:"clientId,omitempty"`
-	Provider    string  `json:"provider"`
+	ExpiresIn   *int    `json:"expiresIn,omitempty"`
+	MaxUses     *int    `json:"maxUses,omitempty"`
+	Provider    *string `json:"provider,omitempty"`
 	RedirectURL *string `json:"redirectUrl,omitempty"`
+}
+
+// ConnectionsInviteLinkGetInput is the input of connections.inviteLink.get: path, query and body fields in one struct.
+type ConnectionsInviteLinkGetInput struct {
+	ID string `json:"id"`
 }
 
 // ConnectionsInviteLinkRevokeInput is the input of connections.inviteLink.revoke: path, query and body fields in one struct.
@@ -959,6 +2454,13 @@ type ConnectionsInviteLinkRevokeInput struct {
 // ConnectionsReconnectInput is the input of connections.reconnect: path, query and body fields in one struct.
 type ConnectionsReconnectInput struct {
 	ChannelID string `json:"channelId"`
+}
+
+// ConnectionsSetClientInput is the input of connections.setClient: path, query and body fields in one struct.
+type ConnectionsSetClientInput struct {
+	Provider     string `json:"provider"`
+	ClientID     string `json:"clientId"`
+	ClientSecret string `json:"clientSecret"`
 }
 
 // ConnectionsStartInput is the input of connections.start: path, query and body fields in one struct.
@@ -972,6 +2474,119 @@ type ConnectionsStatusInput struct {
 	ChannelID string `json:"channelId"`
 }
 
+// ContactsAddNoteInput is the input of contacts.addNote: path, query and body fields in one struct.
+type ContactsAddNoteInput struct {
+	ID   string `json:"id"`
+	Body string `json:"body"`
+}
+
+// ContactsExportCsvInput is the input of contacts.exportCsv: path, query and body fields in one struct.
+type ContactsExportCsvInput struct {
+	Q      *string `json:"q,omitempty"`
+	Vip    *bool   `json:"vip,omitempty"`
+	Warm   *bool   `json:"warm,omitempty"`
+	ListID *string `json:"listId,omitempty"`
+}
+
+// ContactsGetInput is the input of contacts.get: path, query and body fields in one struct.
+type ContactsGetInput struct {
+	ID string `json:"id"`
+}
+
+// ContactsListInput is the input of contacts.list: path, query and body fields in one struct.
+type ContactsListInput struct {
+	Q      *string `json:"q,omitempty"`
+	Vip    *bool   `json:"vip,omitempty"`
+	Warm   *bool   `json:"warm,omitempty"`
+	ListID *string `json:"listId,omitempty"`
+	Limit  *int    `json:"limit,omitempty"`
+	Offset *int    `json:"offset,omitempty"`
+}
+
+// ContactsListsCreateInput is the input of contacts.lists.create: path, query and body fields in one struct.
+type ContactsListsCreateInput struct {
+	BuiltFrom *string `json:"builtFrom,omitempty"` // one of: repliers, messagers, warm, vip
+	Name      string  `json:"name"`
+	PostID    *string `json:"postId,omitempty"`
+}
+
+// ContactsListsMembersInput is the input of contacts.lists.members: path, query and body fields in one struct.
+type ContactsListsMembersInput struct {
+	ID         string   `json:"id"`
+	ContactIDs []string `json:"contactIds"`
+	Remove     *bool    `json:"remove,omitempty"`
+}
+
+// ContactsListsRebuildInput is the input of contacts.lists.rebuild: path, query and body fields in one struct.
+type ContactsListsRebuildInput struct {
+	ID string `json:"id"`
+}
+
+// ContactsListsRemoveInput is the input of contacts.lists.remove: path, query and body fields in one struct.
+type ContactsListsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ContactsMergeInput is the input of contacts.merge: path, query and body fields in one struct.
+type ContactsMergeInput struct {
+	ID      string `json:"id"`
+	OtherID string `json:"otherId"`
+}
+
+// ContactsUpdateInput is the input of contacts.update: path, query and body fields in one struct.
+type ContactsUpdateInput struct {
+	ID      string  `json:"id"`
+	Company *string `json:"company,omitempty"`
+	Email   *string `json:"email,omitempty"`
+	Name    *string `json:"name,omitempty"`
+	Phone   *string `json:"phone,omitempty"`
+	Vip     *bool   `json:"vip,omitempty"`
+}
+
+// DesignsCarouselInput is the input of designs.carousel: path, query and body fields in one struct.
+type DesignsCarouselInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+	Language *string `json:"language,omitempty"`
+	Mode     *string `json:"mode,omitempty"` // one of: single, series
+	Slides   *int    `json:"slides,omitempty"`
+	Source   any     `json:"source"`
+	Style    *string `json:"style,omitempty"` // one of: bold, light, dark
+}
+
+// DesignsFillInput is the input of designs.fill: path, query and body fields in one struct.
+type DesignsFillInput struct {
+	TemplateID string         `json:"templateId"`
+	ClientID   *string        `json:"clientId,omitempty"`
+	Inputs     map[string]any `json:"inputs,omitempty"`
+}
+
+// DesignsFromLinkInput is the input of designs.fromLink: path, query and body fields in one struct.
+type DesignsFromLinkInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+	URL      string  `json:"url"`
+}
+
+// DesignsFromPostInput is the input of designs.fromPost: path, query and body fields in one struct.
+type DesignsFromPostInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+	URL      string  `json:"url"`
+}
+
+// DesignsGetInput is the input of designs.get: path, query and body fields in one struct.
+type DesignsGetInput struct {
+	ID string `json:"id"`
+}
+
+// DesignsMissingMediaInput is the input of designs.missingMedia: path, query and body fields in one struct.
+type DesignsMissingMediaInput struct {
+	IDs []string `json:"ids"`
+}
+
+// DesignsRemoveInput is the input of designs.remove: path, query and body fields in one struct.
+type DesignsRemoveInput struct {
+	ID string `json:"id"`
+}
+
 // DesignsRenderInput is the input of designs.render: path, query and body fields in one struct.
 type DesignsRenderInput struct {
 	ClientID   *string        `json:"clientId,omitempty"`
@@ -983,6 +2598,93 @@ type DesignsRenderInput struct {
 // DesignsRenderStatusInput is the input of designs.renderStatus: path, query and body fields in one struct.
 type DesignsRenderStatusInput struct {
 	ID string `json:"id"`
+}
+
+// DesignsSaveInput is the input of designs.save: path, query and body fields in one struct.
+type DesignsSaveInput struct {
+	ClientID       *string        `json:"clientId,omitempty"`
+	Doc            map[string]any `json:"doc"`
+	ID             *string        `json:"id,omitempty"`
+	Name           string         `json:"name"`
+	PreviewMediaID *string        `json:"previewMediaId,omitempty"`
+}
+
+// DesignsTemplatesRemoveInput is the input of designs.templates.remove: path, query and body fields in one struct.
+type DesignsTemplatesRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// DesignsTemplatesSaveInput is the input of designs.templates.save: path, query and body fields in one struct.
+type DesignsTemplatesSaveInput struct {
+	Doc       map[string]any `json:"doc"`
+	Name      string         `json:"name"`
+	PageIndex *int           `json:"pageIndex,omitempty"`
+}
+
+// DestinationsCreateInput is the input of destinations.create: path, query and body fields in one struct.
+type DestinationsCreateInput struct {
+	ClientID *string        `json:"clientId,omitempty"`
+	Enabled  *bool          `json:"enabled,omitempty"`
+	Kinds    []string       `json:"kinds,omitempty"`
+	Name     string         `json:"name"`
+	Secret   map[string]any `json:"secret"`
+	Type     string         `json:"type"` // one of: slack, teams, discord, telegram, webhook
+}
+
+// DestinationsRemoveInput is the input of destinations.remove: path, query and body fields in one struct.
+type DestinationsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// DestinationsUpdateInput is the input of destinations.update: path, query and body fields in one struct.
+type DestinationsUpdateInput struct {
+	ID      string   `json:"id"`
+	Enabled *bool    `json:"enabled,omitempty"`
+	Kinds   []string `json:"kinds,omitempty"`
+	Name    *string  `json:"name,omitempty"`
+}
+
+// DripsApproveInput is the input of drips.approve: path, query and body fields in one struct.
+type DripsApproveInput struct {
+	ID string `json:"id"`
+}
+
+// DripsDiscardInput is the input of drips.discard: path, query and body fields in one struct.
+type DripsDiscardInput struct {
+	ID string `json:"id"`
+}
+
+// DripsEditRunInput is the input of drips.editRun: path, query and body fields in one struct.
+type DripsEditRunInput struct {
+	ID    string           `json:"id"`
+	Steps []map[string]any `json:"steps"`
+}
+
+// DripsRemoveTemplateInput is the input of drips.removeTemplate: path, query and body fields in one struct.
+type DripsRemoveTemplateInput struct {
+	ID string `json:"id"`
+}
+
+// DripsSaveTemplateInput is the input of drips.saveTemplate: path, query and body fields in one struct.
+type DripsSaveTemplateInput struct {
+	ClientID *string          `json:"clientId,omitempty"`
+	ID       *string          `json:"id,omitempty"`
+	Name     string           `json:"name"`
+	Steps    []map[string]any `json:"steps"`
+	Time     *string          `json:"time,omitempty"`
+}
+
+// DripsShapeInput is the input of drips.shape: path, query and body fields in one struct.
+type DripsShapeInput struct {
+	StartDate string           `json:"startDate"`
+	Steps     []map[string]any `json:"steps"`
+}
+
+// DripsStartInput is the input of drips.start: path, query and body fields in one struct.
+type DripsStartInput struct {
+	StartDate  *string `json:"startDate,omitempty"`
+	TemplateID string  `json:"templateId"`
+	URL        string  `json:"url"`
 }
 
 // EmbedTenantsAddMemberInput is the input of embed.tenants.addMember: path, query and body fields in one struct.
@@ -1079,6 +2781,53 @@ type EmbedTenantsSetPlanInput struct {
 	Plan       *string `json:"plan"` // one of: free, solo, team, agency
 }
 
+// EvergreenMarkInput is the input of evergreen.mark: path, query and body fields in one struct.
+type EvergreenMarkInput struct {
+	PostID          string `json:"postId"`
+	MinIntervalDays int    `json:"minIntervalDays"`
+}
+
+// EvergreenProposeInput is the input of evergreen.propose: path, query and body fields in one struct.
+type EvergreenProposeInput struct {
+	At        string  `json:"at"`
+	ChannelID *string `json:"channelId,omitempty"`
+}
+
+// EvergreenRecycleInput is the input of evergreen.recycle: path, query and body fields in one struct.
+type EvergreenRecycleInput struct {
+	PostID  string `json:"postId"`
+	At      string `json:"at"`
+	Rewrite *bool  `json:"rewrite,omitempty"`
+}
+
+// EvergreenSetFillInput is the input of evergreen.setFill: path, query and body fields in one struct.
+type EvergreenSetFillInput struct {
+	ChannelID  string `json:"channelId"`
+	Enabled    bool   `json:"enabled"`
+	MinGapDays *int   `json:"minGapDays,omitempty"`
+}
+
+// EvergreenUnmarkInput is the input of evergreen.unmark: path, query and body fields in one struct.
+type EvergreenUnmarkInput struct {
+	PostID string `json:"postId"`
+}
+
+// EvergreenUpcomingInput is the input of evergreen.upcoming: path, query and body fields in one struct.
+type EvergreenUpcomingInput struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// EvergreenUpdateInput is the input of evergreen.update: path, query and body fields in one struct.
+type EvergreenUpdateInput struct {
+	PostID          string  `json:"postId"`
+	ExpiresAt       *string `json:"expiresAt,omitempty"`
+	MaxShares       *int    `json:"maxShares,omitempty"`
+	MinIntervalDays *int    `json:"minIntervalDays,omitempty"`
+	Paused          *bool   `json:"paused,omitempty"`
+	Repost          *bool   `json:"repost,omitempty"`
+}
+
 // FeedsArticlesInput is the input of feeds.articles: path, query and body fields in one struct.
 type FeedsArticlesInput struct {
 	ID     string  `json:"id"`
@@ -1086,6 +2835,23 @@ type FeedsArticlesInput struct {
 	Posted *string `json:"posted,omitempty"` // one of: all, posted, unposted
 	Limit  *int    `json:"limit,omitempty"`
 	Offset *int    `json:"offset,omitempty"`
+}
+
+// FeedsBacklogInput is the input of feeds.backlog: path, query and body fields in one struct.
+type FeedsBacklogInput struct {
+	ID    string `json:"id"`
+	Count int    `json:"count"`
+}
+
+// FeedsDiscoverInput is the input of feeds.discover: path, query and body fields in one struct.
+type FeedsDiscoverInput struct {
+	URL string `json:"url"`
+}
+
+// FeedsImportOpmlInput is the input of feeds.importOpml: path, query and body fields in one struct.
+type FeedsImportOpmlInput struct {
+	ChannelIDs []string `json:"channelIds"`
+	Xml        string   `json:"xml"`
 }
 
 // FeedsPreviewInput is the input of feeds.preview: path, query and body fields in one struct.
@@ -1097,6 +2863,12 @@ type FeedsPreviewInput struct {
 // FeedsRemoveInput is the input of feeds.remove: path, query and body fields in one struct.
 type FeedsRemoveInput struct {
 	ID string `json:"id"`
+}
+
+// FeedsRemoveArticlesInput is the input of feeds.removeArticles: path, query and body fields in one struct.
+type FeedsRemoveArticlesInput struct {
+	ID     string   `json:"id"`
+	Hashes []string `json:"hashes"`
 }
 
 // FeedsSaveInput is the input of feeds.save: path, query and body fields in one struct.
@@ -1120,9 +2892,33 @@ type FeedsSaveInput struct {
 	URL             string         `json:"url"`
 }
 
+// FeedsScheduleArticlesInput is the input of feeds.scheduleArticles: path, query and body fields in one struct.
+type FeedsScheduleArticlesInput struct {
+	ID     string   `json:"id"`
+	Hashes []string `json:"hashes"`
+	ListID *string  `json:"listId,omitempty"`
+	Mode   *string  `json:"mode,omitempty"` // one of: draft, queue, publish
+}
+
 // FeedsSyncInput is the input of feeds.sync: path, query and body fields in one struct.
 type FeedsSyncInput struct {
 	ID string `json:"id"`
+}
+
+// GaSelectInput is the input of ga.select: path, query and body fields in one struct.
+type GaSelectInput struct {
+	PropertyID string `json:"propertyId"`
+}
+
+// HandoffSetRecipientsInput is the input of handoff.setRecipients: path, query and body fields in one struct.
+type HandoffSetRecipientsInput struct {
+	ChannelID    string   `json:"channelId"`
+	RecipientIDs []string `json:"recipientIds"`
+}
+
+// HandoffStatusInput is the input of handoff.status: path, query and body fields in one struct.
+type HandoffStatusInput struct {
+	PostID string `json:"postId"`
 }
 
 // IdeasCreateInput is the input of ideas.create: path, query and body fields in one struct.
@@ -1137,6 +2933,17 @@ type IdeasCreateInput struct {
 	Title     *string  `json:"title,omitempty"`
 }
 
+// IdeasGroupRemoveInput is the input of ideas.groupRemove: path, query and body fields in one struct.
+type IdeasGroupRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// IdeasGroupSaveInput is the input of ideas.groupSave: path, query and body fields in one struct.
+type IdeasGroupSaveInput struct {
+	ID   *string `json:"id,omitempty"`
+	Name string  `json:"name"`
+}
+
 // IdeasListInput is the input of ideas.list: path, query and body fields in one struct.
 type IdeasListInput struct {
 	GroupID *string `json:"groupId,omitempty"`
@@ -1145,6 +2952,30 @@ type IdeasListInput struct {
 	Tag     *string `json:"tag,omitempty"`
 	Cursor  *string `json:"cursor,omitempty"`
 	Limit   *int    `json:"limit,omitempty"`
+}
+
+// IdeasRemoveInput is the input of ideas.remove: path, query and body fields in one struct.
+type IdeasRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// IdeasUpdateInput is the input of ideas.update: path, query and body fields in one struct.
+type IdeasUpdateInput struct {
+	ID        string   `json:"id"`
+	ClientID  *string  `json:"clientId,omitempty"`
+	GroupID   *string  `json:"groupId,omitempty"`
+	MediaIDs  []string `json:"mediaIds,omitempty"`
+	Notes     *string  `json:"notes,omitempty"`
+	SourceURL *string  `json:"sourceUrl,omitempty"`
+	Tags      []string `json:"tags,omitempty"`
+	Text      *string  `json:"text,omitempty"`
+	Title     *string  `json:"title,omitempty"`
+}
+
+// IdeasUseInput is the input of ideas.use: path, query and body fields in one struct.
+type IdeasUseInput struct {
+	ID   string `json:"id"`
+	Used *bool  `json:"used,omitempty"`
 }
 
 // InboxAnswerInput is the input of inbox.answer: path, query and body fields in one struct.
@@ -1159,11 +2990,41 @@ type InboxAssignInput struct {
 	IDs        []string `json:"ids"`
 }
 
+// InboxAssignManyInput is the input of inbox.assignMany: path, query and body fields in one struct.
+type InboxAssignManyInput struct {
+	AssigneeID *string  `json:"assigneeId"`
+	IDs        []string `json:"ids"`
+}
+
+// InboxIDsUnderPostInput is the input of inbox.idsUnderPost: path, query and body fields in one struct.
+type InboxIDsUnderPostInput struct {
+	PostID string  `json:"postId"`
+	State  *string `json:"state,omitempty"` // one of: open, done, snoozed, all
+}
+
 // InboxLabelManyInput is the input of inbox.labelMany: path, query and body fields in one struct.
 type InboxLabelManyInput struct {
 	IDs     []string `json:"ids"`
 	LabelID string   `json:"labelId"`
 	Remove  *bool    `json:"remove,omitempty"`
+}
+
+// InboxLabelsRemoveInput is the input of inbox.labels.remove: path, query and body fields in one struct.
+type InboxLabelsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// InboxLabelsSaveInput is the input of inbox.labels.save: path, query and body fields in one struct.
+type InboxLabelsSaveInput struct {
+	Color    *string `json:"color,omitempty"`
+	ID       *string `json:"id,omitempty"`
+	Name     string  `json:"name"`
+	ParentID *string `json:"parentId,omitempty"`
+}
+
+// InboxLabelsVolumeInput is the input of inbox.labels.volume: path, query and body fields in one struct.
+type InboxLabelsVolumeInput struct {
+	Since string `json:"since"`
 }
 
 // InboxListInput is the input of inbox.list: path, query and body fields in one struct.
@@ -1188,6 +3049,24 @@ type InboxModerateInput struct {
 	MessageIDs      []string `json:"messageIds,omitempty"`
 }
 
+// InboxNotesAddInput is the input of inbox.notes.add: path, query and body fields in one struct.
+type InboxNotesAddInput struct {
+	ConversationID string `json:"conversationId"`
+	Body           string `json:"body"`
+}
+
+// InboxNotesRemoveInput is the input of inbox.notes.remove: path, query and body fields in one struct.
+type InboxNotesRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// InboxPostsInput is the input of inbox.posts: path, query and body fields in one struct.
+type InboxPostsInput struct {
+	OnlyWithComments *bool   `json:"onlyWithComments,omitempty"`
+	ChannelID        *string `json:"channelId,omitempty"`
+	Limit            *int    `json:"limit,omitempty"`
+}
+
 // InboxReplyInput is the input of inbox.reply: path, query and body fields in one struct.
 type InboxReplyInput struct {
 	ID   string `json:"id"`
@@ -1203,6 +3082,19 @@ type InboxReviewsInput struct {
 	Limit    *int    `json:"limit,omitempty"`
 }
 
+// InboxSaveManyInput is the input of inbox.saveMany: path, query and body fields in one struct.
+type InboxSaveManyInput struct {
+	IDs   []string `json:"ids"`
+	Saved bool     `json:"saved"`
+}
+
+// InboxSavedRepliesFillInput is the input of inbox.savedReplies.fill: path, query and body fields in one struct.
+type InboxSavedRepliesFillInput struct {
+	ID             string  `json:"id"`
+	ConversationID string  `json:"conversationId"`
+	Agent          *string `json:"agent,omitempty"`
+}
+
 // InboxSavedRepliesListInput is the input of inbox.savedReplies.list: path, query and body fields in one struct.
 type InboxSavedRepliesListInput struct {
 	Q          *string `json:"q,omitempty"`
@@ -1211,9 +3103,111 @@ type InboxSavedRepliesListInput struct {
 	ClientID   *string `json:"clientId,omitempty"`
 }
 
+// InboxSavedRepliesRemoveInput is the input of inbox.savedReplies.remove: path, query and body fields in one struct.
+type InboxSavedRepliesRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// InboxSavedRepliesSaveInput is the input of inbox.savedReplies.save: path, query and body fields in one struct.
+type InboxSavedRepliesSaveInput struct {
+	Body       string   `json:"body"`
+	ClientID   *string  `json:"clientId,omitempty"`
+	Collection *string  `json:"collection,omitempty"`
+	ID         *string  `json:"id,omitempty"`
+	Personal   *bool    `json:"personal,omitempty"`
+	Tags       []string `json:"tags,omitempty"`
+	Title      string   `json:"title"`
+}
+
+// InboxSetCaseInput is the input of inbox.setCase: path, query and body fields in one struct.
+type InboxSetCaseInput struct {
+	ID          string  `json:"id"`
+	Description *string `json:"description,omitempty"`
+	Priority    *string `json:"priority,omitempty"` // one of: low, normal, high, urgent
+	Status      *string `json:"status,omitempty"`   // one of: open, pending, solved
+	Type        *string `json:"type,omitempty"`
+}
+
+// InboxSetReadInput is the input of inbox.setRead: path, query and body fields in one struct.
+type InboxSetReadInput struct {
+	IDs    []string `json:"ids"`
+	Unread bool     `json:"unread"`
+}
+
+// InboxSetStateManyInput is the input of inbox.setStateMany: path, query and body fields in one struct.
+type InboxSetStateManyInput struct {
+	IDs   []string `json:"ids"`
+	State string   `json:"state"` // one of: open, done, snoozed
+	Until *string  `json:"until,omitempty"`
+}
+
+// InboxSuggestInput is the input of inbox.suggest: path, query and body fields in one struct.
+type InboxSuggestInput struct {
+	ID string `json:"id"`
+}
+
 // InboxThreadInput is the input of inbox.thread: path, query and body fields in one struct.
 type InboxThreadInput struct {
 	ID string `json:"id"`
+}
+
+// InboxIntelAutoLogInput is the input of inboxIntel.autoLog: path, query and body fields in one struct.
+type InboxIntelAutoLogInput struct {
+	Limit *int `json:"limit,omitempty"`
+}
+
+// InboxIntelBriefingInput is the input of inboxIntel.briefing: path, query and body fields in one struct.
+type InboxIntelBriefingInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+}
+
+// InboxIntelEditDraftInput is the input of inboxIntel.editDraft: path, query and body fields in one struct.
+type InboxIntelEditDraftInput struct {
+	ID     string  `json:"id"`
+	Action string  `json:"action"` // one of: rephrase, shorten, expand, spelling, tone, translate
+	Draft  string  `json:"draft"`
+	Option *string `json:"option,omitempty"`
+}
+
+// InboxIntelHoursRemoveInput is the input of inboxIntel.hours.remove: path, query and body fields in one struct.
+type InboxIntelHoursRemoveInput struct {
+	ChannelID string `json:"channelId"`
+}
+
+// InboxIntelHoursSaveInput is the input of inboxIntel.hours.save: path, query and body fields in one struct.
+type InboxIntelHoursSaveInput struct {
+	ChannelID   string           `json:"channelId"`
+	AwayMessage string           `json:"awayMessage"`
+	Holidays    []string         `json:"holidays"`
+	Shifts      []map[string]any `json:"shifts"`
+	Timezone    string           `json:"timezone"`
+}
+
+// InboxIntelInsightsInput is the input of inboxIntel.insights: path, query and body fields in one struct.
+type InboxIntelInsightsInput struct {
+	ID string `json:"id"`
+}
+
+// InboxIntelRoutingSaveInput is the input of inboxIntel.routing.save: path, query and body fields in one struct.
+type InboxIntelRoutingSaveInput struct {
+	Rules []map[string]any `json:"rules"`
+}
+
+// InboxIntelSetSignalInput is the input of inboxIntel.setSignal: path, query and body fields in one struct.
+type InboxIntelSetSignalInput struct {
+	ID        string  `json:"id"`
+	MessageID string  `json:"messageId"`
+	Intent    *string `json:"intent,omitempty"`    // one of: question, complaint, praise, lead, spam, other
+	Sentiment *string `json:"sentiment,omitempty"` // one of: positive, neutral, negative
+	Spam      *bool   `json:"spam,omitempty"`
+}
+
+// InboxIntelSettingsSaveInput is the input of inboxIntel.settings.save: path, query and body fields in one struct.
+type InboxIntelSettingsSaveInput struct {
+	AutoAnswer   []map[string]any `json:"autoAnswer"`
+	OpenCap      int              `json:"openCap"`
+	SlaMinutes   int              `json:"slaMinutes"`
+	SpamAutoDone bool             `json:"spamAutoDone"`
 }
 
 // InboxIntelStatsInput is the input of inboxIntel.stats: path, query and body fields in one struct.
@@ -1225,14 +3219,129 @@ type InboxIntelStatsInput struct {
 	Timezone  *string `json:"timezone,omitempty"`
 }
 
+// InboxIntelStatsCsvInput is the input of inboxIntel.statsCsv: path, query and body fields in one struct.
+type InboxIntelStatsCsvInput struct {
+	From      string  `json:"from"`
+	To        string  `json:"to"`
+	ChannelID *string `json:"channelId,omitempty"`
+	ClientID  *string `json:"clientId,omitempty"`
+	Timezone  *string `json:"timezone,omitempty"`
+}
+
+// InboxIntelSuggestInput is the input of inboxIntel.suggest: path, query and body fields in one struct.
+type InboxIntelSuggestInput struct {
+	ID string `json:"id"`
+}
+
+// InboxIntelSummaryInput is the input of inboxIntel.summary: path, query and body fields in one struct.
+type InboxIntelSummaryInput struct {
+	ID string `json:"id"`
+}
+
+// InboxIntelTeamsRemoveInput is the input of inboxIntel.teams.remove: path, query and body fields in one struct.
+type InboxIntelTeamsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// InboxIntelTeamsSaveInput is the input of inboxIntel.teams.save: path, query and body fields in one struct.
+type InboxIntelTeamsSaveInput struct {
+	ID      *string  `json:"id,omitempty"`
+	Name    string   `json:"name"`
+	UserIDs []string `json:"userIds"`
+}
+
+// InboxIntelThemesInput is the input of inboxIntel.themes: path, query and body fields in one struct.
+type InboxIntelThemesInput struct {
+	ChannelID *string `json:"channelId,omitempty"`
+	ClientID  *string `json:"clientId,omitempty"`
+	From      string  `json:"from"`
+	Timezone  *string `json:"timezone,omitempty"`
+	To        string  `json:"to"`
+}
+
+// InboxIntelTranslateInput is the input of inboxIntel.translate: path, query and body fields in one struct.
+type InboxIntelTranslateInput struct {
+	ID        string `json:"id"`
+	MessageID string `json:"messageId"`
+	Language  string `json:"language"`
+}
+
 // InfoPostAnalyticsInput is the input of info.postAnalytics: path, query and body fields in one struct.
 type InfoPostAnalyticsInput struct {
 	ID string `json:"id"`
 }
 
+// KnowledgeAddFaqInput is the input of knowledge.addFaq: path, query and body fields in one struct.
+type KnowledgeAddFaqInput struct {
+	Answer   string  `json:"answer"`
+	ClientID *string `json:"clientId,omitempty"`
+	Question string  `json:"question"`
+}
+
+// KnowledgeAddFileInput is the input of knowledge.addFile: path, query and body fields in one struct.
+type KnowledgeAddFileInput struct {
+	Base64   string  `json:"base64"`
+	ClientID *string `json:"clientId,omitempty"`
+	Name     string  `json:"name"`
+}
+
+// KnowledgeAddRuleInput is the input of knowledge.addRule: path, query and body fields in one struct.
+type KnowledgeAddRuleInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+	Kind     string  `json:"kind"` // one of: guidance, escalation
+	Text     string  `json:"text"`
+}
+
+// KnowledgeAddSiteInput is the input of knowledge.addSite: path, query and body fields in one struct.
+type KnowledgeAddSiteInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+	URL      string  `json:"url"`
+}
+
+// KnowledgeAskInput is the input of knowledge.ask: path, query and body fields in one struct.
+type KnowledgeAskInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+	Question string  `json:"question"`
+}
+
+// KnowledgeGetInput is the input of knowledge.get: path, query and body fields in one struct.
+type KnowledgeGetInput struct {
+	ID string `json:"id"`
+}
+
+// KnowledgeRefreshInput is the input of knowledge.refresh: path, query and body fields in one struct.
+type KnowledgeRefreshInput struct {
+	ID string `json:"id"`
+}
+
+// KnowledgeRemoveInput is the input of knowledge.remove: path, query and body fields in one struct.
+type KnowledgeRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// KnowledgeUpdateInput is the input of knowledge.update: path, query and body fields in one struct.
+type KnowledgeUpdateInput struct {
+	ID    string `json:"id"`
+	Body  string `json:"body"`
+	Title string `json:"title"`
+}
+
 // LimitsChannelInput is the input of limits.channel: path, query and body fields in one struct.
 type LimitsChannelInput struct {
 	ID string `json:"id"`
+}
+
+// LinksAddDomainInput is the input of links.addDomain: path, query and body fields in one struct.
+type LinksAddDomainInput struct {
+	Host string `json:"host"`
+}
+
+// LinksConnectShortenerInput is the input of links.connectShortener: path, query and body fields in one struct.
+type LinksConnectShortenerInput struct {
+	Domain *string `json:"domain"`
+	Label  string  `json:"label"`
+	Token  string  `json:"token"`
+	Vendor string  `json:"vendor"` // one of: bitly, rebrandly, dub, shortio
 }
 
 // LinksCreateInput is the input of links.create: path, query and body fields in one struct.
@@ -1254,11 +3363,224 @@ type LinksRemoveInput struct {
 	ID string `json:"id"`
 }
 
+// LinksRemoveDomainInput is the input of links.removeDomain: path, query and body fields in one struct.
+type LinksRemoveDomainInput struct {
+	Host string `json:"host"`
+}
+
+// LinksRemoveShortenerInput is the input of links.removeShortener: path, query and body fields in one struct.
+type LinksRemoveShortenerInput struct {
+	ID string `json:"id"`
+}
+
+// LinksSetChannelShortenerInput is the input of links.setChannelShortener: path, query and body fields in one struct.
+type LinksSetChannelShortenerInput struct {
+	ChannelID   string  `json:"channelId"`
+	ShortenerID *string `json:"shortenerId"`
+}
+
+// LinksSetChannelUtmInput is the input of links.setChannelUtm: path, query and body fields in one struct.
+type LinksSetChannelUtmInput struct {
+	ChannelID string         `json:"channelId"`
+	Utm       map[string]any `json:"utm"`
+}
+
+// LinksShortenerDomainsInput is the input of links.shortenerDomains: path, query and body fields in one struct.
+type LinksShortenerDomainsInput struct {
+	Token  string `json:"token"`
+	Vendor string `json:"vendor"` // one of: bitly, rebrandly, dub, shortio
+}
+
 // LinksStatsInput is the input of links.stats: path, query and body fields in one struct.
 type LinksStatsInput struct {
 	ID   *string `json:"id,omitempty"`
 	From string  `json:"from"`
 	To   string  `json:"to"`
+}
+
+// LinksUpdateSettingsInput is the input of links.updateSettings: path, query and body fields in one struct.
+type LinksUpdateSettingsInput struct {
+	Ask         *bool          `json:"ask,omitempty"`
+	Shorten     *bool          `json:"shorten,omitempty"`
+	ShortenerID *string        `json:"shortenerId,omitempty"`
+	Utm         map[string]any `json:"utm,omitempty"`
+}
+
+// LinksVerifyDomainInput is the input of links.verifyDomain: path, query and body fields in one struct.
+type LinksVerifyDomainInput struct {
+	Host string `json:"host"`
+}
+
+// ListeningActHitInput is the input of listening.actHit: path, query and body fields in one struct.
+type ListeningActHitInput struct {
+	ID        string  `json:"id"`
+	Action    string  `json:"action"` // one of: reply, like, repost
+	ChannelID string  `json:"channelId"`
+	Text      *string `json:"text,omitempty"`
+}
+
+// ListeningActPostInput is the input of listening.actPost: path, query and body fields in one struct.
+type ListeningActPostInput struct {
+	ID        string  `json:"id"`
+	Action    any     `json:"action"`
+	ChannelID string  `json:"channelId"`
+	Text      *string `json:"text,omitempty"`
+}
+
+// ListeningAddAccountInput is the input of listening.addAccount: path, query and body fields in one struct.
+type ListeningAddAccountInput struct {
+	ListID  string `json:"listId"`
+	Alert   *bool  `json:"alert,omitempty"`
+	Handle  string `json:"handle"`
+	Network string `json:"network"`
+}
+
+// ListeningDraftHitInput is the input of listening.draftHit: path, query and body fields in one struct.
+type ListeningDraftHitInput struct {
+	ID        string `json:"id"`
+	ChannelID string `json:"channelId"`
+}
+
+// ListeningDraftPostInput is the input of listening.draftPost: path, query and body fields in one struct.
+type ListeningDraftPostInput struct {
+	ID        string `json:"id"`
+	ChannelID string `json:"channelId"`
+}
+
+// ListeningHitToInboxInput is the input of listening.hitToInbox: path, query and body fields in one struct.
+type ListeningHitToInboxInput struct {
+	ID        string `json:"id"`
+	ChannelID string `json:"channelId"`
+}
+
+// ListeningHitsInput is the input of listening.hits: path, query and body fields in one struct.
+type ListeningHitsInput struct {
+	QueryID   *string `json:"queryId,omitempty"`
+	State     *string `json:"state,omitempty"`     // one of: new, done, dismissed
+	Sentiment *string `json:"sentiment,omitempty"` // one of: positive, neutral, negative
+	Before    *string `json:"before,omitempty"`
+	Limit     *int    `json:"limit,omitempty"`
+}
+
+// ListeningRemoveAccountInput is the input of listening.removeAccount: path, query and body fields in one struct.
+type ListeningRemoveAccountInput struct {
+	ID string `json:"id"`
+}
+
+// ListeningRemoveListInput is the input of listening.removeList: path, query and body fields in one struct.
+type ListeningRemoveListInput struct {
+	ID string `json:"id"`
+}
+
+// ListeningRemoveQueryInput is the input of listening.removeQuery: path, query and body fields in one struct.
+type ListeningRemoveQueryInput struct {
+	ID string `json:"id"`
+}
+
+// ListeningRunQueryInput is the input of listening.runQuery: path, query and body fields in one struct.
+type ListeningRunQueryInput struct {
+	ID string `json:"id"`
+}
+
+// ListeningSaveListInput is the input of listening.saveList: path, query and body fields in one struct.
+type ListeningSaveListInput struct {
+	ClientID *string `json:"clientId,omitempty"`
+	ID       *string `json:"id,omitempty"`
+	Kind     string  `json:"kind"` // one of: prospects, creators, peers
+	Name     string  `json:"name"`
+}
+
+// ListeningSaveQueryInput is the input of listening.saveQuery: path, query and body fields in one struct.
+type ListeningSaveQueryInput struct {
+	Active   *bool          `json:"active,omitempty"`
+	Alert    *bool          `json:"alert,omitempty"`
+	ClientID *string        `json:"clientId,omitempty"`
+	ID       *string        `json:"id,omitempty"`
+	Name     string         `json:"name"`
+	Provider string         `json:"provider"`
+	Terms    map[string]any `json:"terms"`
+}
+
+// ListeningSetAccountInput is the input of listening.setAccount: path, query and body fields in one struct.
+type ListeningSetAccountInput struct {
+	ID    string `json:"id"`
+	Alert bool   `json:"alert"`
+}
+
+// ListeningSetHitStateInput is the input of listening.setHitState: path, query and body fields in one struct.
+type ListeningSetHitStateInput struct {
+	IDs   []string `json:"ids"`
+	State string   `json:"state"` // one of: new, done, dismissed
+}
+
+// ListeningVolumeInput is the input of listening.volume: path, query and body fields in one struct.
+type ListeningVolumeInput struct {
+	QueryID *string `json:"queryId,omitempty"`
+	Days    *int    `json:"days,omitempty"`
+}
+
+// ListsAddItemsInput is the input of lists.addItems: path, query and body fields in one struct.
+type ListsAddItemsInput struct {
+	ID    string             `json:"id"`
+	At    *int               `json:"at,omitempty"`
+	Items [][]map[string]any `json:"items,omitempty"`
+	Text  *string            `json:"text,omitempty"`
+}
+
+// ListsExportCsvInput is the input of lists.exportCsv: path, query and body fields in one struct.
+type ListsExportCsvInput struct {
+	ID string `json:"id"`
+}
+
+// ListsItemsInput is the input of lists.items: path, query and body fields in one struct.
+type ListsItemsInput struct {
+	ID string `json:"id"`
+}
+
+// ListsRemoveInput is the input of lists.remove: path, query and body fields in one struct.
+type ListsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ListsRemoveItemInput is the input of lists.removeItem: path, query and body fields in one struct.
+type ListsRemoveItemInput struct {
+	ItemID string `json:"itemId"`
+}
+
+// ListsReorderInput is the input of lists.reorder: path, query and body fields in one struct.
+type ListsReorderInput struct {
+	ID  string   `json:"id"`
+	IDs []string `json:"ids"`
+}
+
+// ListsSaveInput is the input of lists.save: path, query and body fields in one struct.
+type ListsSaveInput struct {
+	AutoPublish *bool            `json:"autoPublish,omitempty"`
+	ChannelIDs  []string         `json:"channelIds"`
+	ClientID    *string          `json:"clientId,omitempty"`
+	Enabled     *bool            `json:"enabled,omitempty"`
+	FeedID      *string          `json:"feedId,omitempty"`
+	ID          *string          `json:"id,omitempty"`
+	MinRestDays *int             `json:"minRestDays,omitempty"`
+	Name        string           `json:"name"`
+	Presets     map[string]any   `json:"presets,omitempty"`
+	Repeat      *bool            `json:"repeat,omitempty"`
+	Rewrite     *bool            `json:"rewrite,omitempty"`
+	SeasonFrom  *string          `json:"seasonFrom,omitempty"`
+	SeasonUntil *string          `json:"seasonUntil,omitempty"`
+	Slots       []map[string]any `json:"slots,omitempty"`
+	Weighted    *bool            `json:"weighted,omitempty"`
+}
+
+// ListsUpdateItemInput is the input of lists.updateItem: path, query and body fields in one struct.
+type ListsUpdateItemInput struct {
+	ItemID     string             `json:"itemId"`
+	ExpiresAt  *string            `json:"expiresAt,omitempty"`
+	MaxShares  *int               `json:"maxShares,omitempty"`
+	Parts      []map[string]any   `json:"parts,omitempty"`
+	Paused     *bool              `json:"paused,omitempty"`
+	Reset      *bool              `json:"reset,omitempty"`
+	Variations [][]map[string]any `json:"variations,omitempty"`
 }
 
 // LookupProfileInput is the input of lookup.profile: path, query and body fields in one struct.
@@ -1395,9 +3717,27 @@ type MediaOrganiseFilesMoveInput struct {
 	MediaIDs []string `json:"mediaIds"`
 }
 
+// MediaOrganiseFilesSetMetaInput is the input of mediaOrganise.files.setMeta: path, query and body fields in one struct.
+type MediaOrganiseFilesSetMetaInput struct {
+	ID        string  `json:"id"`
+	Caption   *string `json:"caption,omitempty"`
+	Credit    *string `json:"credit,omitempty"`
+	ExpiresAt *string `json:"expiresAt,omitempty"`
+	Note      *string `json:"note,omitempty"`
+	Reviewed  *bool   `json:"reviewed,omitempty"`
+	SourceURL *string `json:"sourceUrl,omitempty"`
+	Starred   *bool   `json:"starred,omitempty"`
+}
+
 // MediaOrganiseFilesUsedByInput is the input of mediaOrganise.files.usedBy: path, query and body fields in one struct.
 type MediaOrganiseFilesUsedByInput struct {
 	ID string `json:"id"`
+}
+
+// MediaOrganiseFoldersCloneInput is the input of mediaOrganise.folders.clone: path, query and body fields in one struct.
+type MediaOrganiseFoldersCloneInput struct {
+	ID       string  `json:"id"`
+	ClientID *string `json:"clientId"`
 }
 
 // MediaOrganiseFoldersCreateInput is the input of mediaOrganise.folders.create: path, query and body fields in one struct.
@@ -1438,6 +3778,26 @@ type MediaOrganiseLabelsSaveInput struct {
 	Name  string  `json:"name"`
 }
 
+// MediaSubmitCreateInput is the input of mediaSubmit.create: path, query and body fields in one struct.
+type MediaSubmitCreateInput struct {
+	ClientID    *string `json:"clientId,omitempty"`
+	ConsentText *string `json:"consentText,omitempty"`
+	Days        *int    `json:"days,omitempty"`
+	FolderID    *string `json:"folderId,omitempty"`
+	Label       *string `json:"label,omitempty"`
+	MaxFiles    *int    `json:"maxFiles,omitempty"`
+}
+
+// MediaSubmitRevokeInput is the input of mediaSubmit.revoke: path, query and body fields in one struct.
+type MediaSubmitRevokeInput struct {
+	ID string `json:"id"`
+}
+
+// MembersHandlesInput is the input of members.handles: path, query and body fields in one struct.
+type MembersHandlesInput struct {
+	IDs []string `json:"ids"`
+}
+
 // MentionsSearchInput is the input of mentions.search: path, query and body fields in one struct.
 type MentionsSearchInput struct {
 	ChannelID string `json:"channelId"`
@@ -1455,6 +3815,20 @@ type NotificationsFeedInput struct {
 	To       *string `json:"to,omitempty"`
 }
 
+// NotificationsSetAlertInput is the input of notifications.setAlert: path, query and body fields in one struct.
+type NotificationsSetAlertInput struct {
+	Kind    string `json:"kind"` // one of: post_failed, channel_reconnect, approval_request, approval_decided, plan_notice, post_published, streak_reminder, automation_failed, domain_unverified
+	Enabled bool   `json:"enabled"`
+}
+
+// NotificationsSetRouteInput is the input of notifications.setRoute: path, query and body fields in one struct.
+type NotificationsSetRouteInput struct {
+	Kind string `json:"kind"` // one of: post_failed, post_warning, channel_reauth, publishing_paused, reminder_due, queue_low, approval_requested, approval_approved, approval_rejected, approval_reminder, comment, mention, task_assigned, inbox_comment, inbox_dm, inbox_review, inbox_spike, streak, digest, recap
+	Bell *bool  `json:"bell,omitempty"`
+	Mail *bool  `json:"mail,omitempty"`
+	Push *bool  `json:"push,omitempty"`
+}
+
 // PausePauseInput is the input of pause.pause: path, query and body fields in one struct.
 type PausePauseInput struct {
 	ClientID *string `json:"clientId,omitempty"`
@@ -1465,6 +3839,63 @@ type PausePauseInput struct {
 type PauseResumeInput struct {
 	ClientID *string `json:"clientId,omitempty"`
 	Overdue  string  `json:"overdue"` // one of: publish_now, next_slots, drafts
+}
+
+// PlanningCalendarAddInput is the input of planning.calendarAdd: path, query and body fields in one struct.
+type PlanningCalendarAddInput struct {
+	Shared *bool `json:"shared,omitempty"`
+	URL    any   `json:"url"`
+}
+
+// PlanningCalendarRefreshInput is the input of planning.calendarRefresh: path, query and body fields in one struct.
+type PlanningCalendarRefreshInput struct {
+	ID string `json:"id"`
+}
+
+// PlanningCalendarRemoveInput is the input of planning.calendarRemove: path, query and body fields in one struct.
+type PlanningCalendarRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// PlanningCalendarUpdateInput is the input of planning.calendarUpdate: path, query and body fields in one struct.
+type PlanningCalendarUpdateInput struct {
+	ID     string  `json:"id"`
+	Color  *string `json:"color,omitempty"`
+	Hidden *bool   `json:"hidden,omitempty"`
+	Name   *string `json:"name,omitempty"`
+}
+
+// PlanningEventsInput is the input of planning.events: path, query and body fields in one struct.
+type PlanningEventsInput struct {
+	From string  `json:"from"`
+	To   string  `json:"to"`
+	Zone *string `json:"zone,omitempty"`
+}
+
+// PlanningHolidaysSetInput is the input of planning.holidaysSet: path, query and body fields in one struct.
+type PlanningHolidaysSetInput struct {
+	Countries []string `json:"countries"`
+}
+
+// PlanningMediaUsedInput is the input of planning.mediaUsed: path, query and body fields in one struct.
+type PlanningMediaUsedInput struct {
+	IDs []string `json:"ids"`
+}
+
+// PlanningNoteRemoveInput is the input of planning.noteRemove: path, query and body fields in one struct.
+type PlanningNoteRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// PlanningNoteSaveInput is the input of planning.noteSave: path, query and body fields in one struct.
+type PlanningNoteSaveInput struct {
+	Body     *string `json:"body,omitempty"`
+	ClientID *string `json:"clientId,omitempty"`
+	Color    *string `json:"color,omitempty"`
+	Day      string  `json:"day"`
+	ID       *string `json:"id,omitempty"`
+	Repeat   *string `json:"repeat,omitempty"` // one of: none, weekly, monthly, yearly
+	Title    string  `json:"title"`
 }
 
 // PostHistoryActivityInput is the input of postHistory.activity: path, query and body fields in one struct.
@@ -1507,6 +3938,36 @@ type PostNotesSaveInput struct {
 	Utm   map[string]any `json:"utm,omitempty"`
 }
 
+// PostRepostRepostInput is the input of postRepost.repost: path, query and body fields in one struct.
+type PostRepostRepostInput struct {
+	ID           string   `json:"id"`
+	TargetID     string   `json:"targetId"`
+	Confirm      *bool    `json:"confirm,omitempty"`
+	Cover        any      `json:"cover,omitempty"`
+	CoverMediaID *string  `json:"coverMediaId,omitempty"`
+	CoverSecond  *float64 `json:"coverSecond,omitempty"`
+}
+
+// PostRulesRemoveFieldInput is the input of postRules.removeField: path, query and body fields in one struct.
+type PostRulesRemoveFieldInput struct {
+	ID string `json:"id"`
+}
+
+// PostRulesSaveInput is the input of postRules.save: path, query and body fields in one struct.
+type PostRulesSaveInput struct {
+	Banned  []string `json:"banned"`
+	MinTags int      `json:"minTags"`
+}
+
+// PostRulesSaveFieldInput is the input of postRules.saveField: path, query and body fields in one struct.
+type PostRulesSaveFieldInput struct {
+	ID       *string  `json:"id,omitempty"`
+	Kind     string   `json:"kind"` // one of: text, select
+	Name     string   `json:"name"`
+	Options  []string `json:"options,omitempty"`
+	Position *int     `json:"position,omitempty"`
+}
+
 // PostRulesSetValuesInput is the input of postRules.setValues: path, query and body fields in one struct.
 type PostRulesSetValuesInput struct {
 	PostID string         `json:"postId"`
@@ -1523,6 +3984,18 @@ type PostStatsGetInput struct {
 type PostTagsAddInput struct {
 	TagID   string   `json:"tagId"`
 	PostIDs []string `json:"postIds"`
+}
+
+// PostTagsRemoveInput is the input of postTags.remove: path, query and body fields in one struct.
+type PostTagsRemoveInput struct {
+	TagID   string   `json:"tagId"`
+	PostIDs []string `json:"postIds"`
+}
+
+// PostsAttemptsInput is the input of posts.attempts: path, query and body fields in one struct.
+type PostsAttemptsInput struct {
+	ID       string `json:"id"`
+	TargetID string `json:"targetId"`
 }
 
 // PostsBulkInput is the input of posts.bulk: path, query and body fields in one struct.
@@ -1574,7 +4047,8 @@ type PostsExportInput struct {
 
 // PostsGetInput is the input of posts.get: path, query and body fields in one struct.
 type PostsGetInput struct {
-	ID string `json:"id"`
+	ID      string `json:"id"`
+	Include any    `json:"include,omitempty"`
 }
 
 // PostsListInput is the input of posts.list: path, query and body fields in one struct.
@@ -1595,6 +4069,7 @@ type PostsListInput struct {
 	FieldValue         *string  `json:"fieldValue,omitempty"`
 	Cursor             *string  `json:"cursor,omitempty"`
 	Limit              *int     `json:"limit,omitempty"`
+	Include            any      `json:"include,omitempty"`
 }
 
 // PostsPatchInput is the input of posts.patch: path, query and body fields in one struct.
@@ -1606,6 +4081,11 @@ type PostsPatchInput struct {
 	TargetIDs   []string         `json:"targetIds,omitempty"`
 	Targets     []map[string]any `json:"targets,omitempty"`
 	Text        *string          `json:"text,omitempty"`
+}
+
+// PostsPreviewInput is the input of posts.preview: path, query and body fields in one struct.
+type PostsPreviewInput struct {
+	ID string `json:"id"`
 }
 
 // PostsRemoveInput is the input of posts.remove: path, query and body fields in one struct.
@@ -1622,7 +4102,8 @@ type PostsRescheduleInput struct {
 
 // PostsRetryInput is the input of posts.retry: path, query and body fields in one struct.
 type PostsRetryInput struct {
-	ID string `json:"id"`
+	ID        string   `json:"id"`
+	TargetIDs []string `json:"targetIds,omitempty"`
 }
 
 // PostsSaveInput is the input of posts.save: path, query and body fields in one struct.
@@ -1630,13 +4111,21 @@ type PostsSaveInput struct {
 	Action         string           `json:"action"` // one of: draft, schedule, now
 	AiGenerated    *bool            `json:"aiGenerated,omitempty"`
 	AllowDuplicate *bool            `json:"allowDuplicate,omitempty"`
+	AutoFit        *bool            `json:"autoFit,omitempty"`
+	ChannelIDs     any              `json:"channelIds,omitempty"`
+	ChannelSetID   *string          `json:"channelSetId,omitempty"`
 	ClientID       *string          `json:"clientId,omitempty"`
+	Cover          any              `json:"cover,omitempty"`
+	DryRun         *bool            `json:"dryRun,omitempty"`
 	ID             *string          `json:"id,omitempty"`
 	IdempotencyKey *string          `json:"idempotencyKey,omitempty"`
+	MediaAsync     *bool            `json:"mediaAsync,omitempty"`
 	Parts          []map[string]any `json:"parts"`
+	Providers      []string         `json:"providers,omitempty"`
 	ScheduledAt    *string          `json:"scheduledAt,omitempty"`
+	Standard       map[string]any   `json:"standard,omitempty"`
 	TagIDs         []string         `json:"tagIds,omitempty"`
-	Targets        []map[string]any `json:"targets"`
+	Targets        []map[string]any `json:"targets,omitempty"`
 }
 
 // PostsSetRemoteInput is the input of posts.setRemote: path, query and body fields in one struct.
@@ -1650,8 +4139,36 @@ type PostsSetRemoteInput struct {
 
 // PostsValidateInput is the input of posts.validate: path, query and body fields in one struct.
 type PostsValidateInput struct {
-	Parts   []map[string]any `json:"parts"`
-	Targets []map[string]any `json:"targets"`
+	AiGenerated  *bool            `json:"aiGenerated,omitempty"`
+	AutoFit      *bool            `json:"autoFit,omitempty"`
+	ChannelIDs   any              `json:"channelIds,omitempty"`
+	ChannelSetID *string          `json:"channelSetId,omitempty"`
+	ClientID     *string          `json:"clientId,omitempty"`
+	Cover        any              `json:"cover,omitempty"`
+	ID           *string          `json:"id,omitempty"`
+	Parts        []map[string]any `json:"parts"`
+	Preview      *bool            `json:"preview,omitempty"`
+	Providers    []string         `json:"providers,omitempty"`
+	Standard     map[string]any   `json:"standard,omitempty"`
+	Targets      []map[string]any `json:"targets,omitempty"`
+}
+
+// PreferencesSetInput is the input of preferences.set: path, query and body fields in one struct.
+type PreferencesSetInput struct {
+	Clock    *string `json:"clock"` // one of: h12, h23
+	Timezone *string `json:"timezone"`
+}
+
+// PreferencesSetLanguageInput is the input of preferences.setLanguage: path, query and body fields in one struct.
+type PreferencesSetLanguageInput struct {
+	Language *string `json:"language"`
+}
+
+// PreferencesSetNotifyInput is the input of preferences.setNotify: path, query and body fields in one struct.
+type PreferencesSetNotifyInput struct {
+	MailOff   bool    `json:"mailOff"`
+	QuietFrom *string `json:"quietFrom"`
+	QuietTo   *string `json:"quietTo"`
 }
 
 // QueueBestTimesInput is the input of queue.bestTimes: path, query and body fields in one struct.
@@ -1721,11 +4238,19 @@ type QueueStatusInput struct {
 
 // RecurringCreateInput is the input of recurring.create: path, query and body fields in one struct.
 type RecurringCreateInput struct {
-	Parts   []map[string]any `json:"parts"`
-	Rule    map[string]any   `json:"rule"`
-	StartAt string           `json:"startAt"`
-	TagIDs  []string         `json:"tagIds,omitempty"`
-	Targets []map[string]any `json:"targets"`
+	AutoFit  *bool            `json:"autoFit,omitempty"`
+	Cover    any              `json:"cover,omitempty"`
+	Parts    []map[string]any `json:"parts"`
+	Rule     map[string]any   `json:"rule"`
+	Standard map[string]any   `json:"standard,omitempty"`
+	StartAt  string           `json:"startAt"`
+	TagIDs   []string         `json:"tagIds,omitempty"`
+	Targets  []map[string]any `json:"targets"`
+}
+
+// RecurringNextInput is the input of recurring.next: path, query and body fields in one struct.
+type RecurringNextInput struct {
+	Count *int `json:"count,omitempty"`
 }
 
 // RecurringRemoveInput is the input of recurring.remove: path, query and body fields in one struct.
@@ -1736,13 +4261,42 @@ type RecurringRemoveInput struct {
 
 // RecurringUpdateInput is the input of recurring.update: path, query and body fields in one struct.
 type RecurringUpdateInput struct {
-	ID      string           `json:"id"`
-	Parts   []map[string]any `json:"parts"`
-	Rule    map[string]any   `json:"rule"`
-	Scope   string           `json:"scope"` // one of: following, all
-	StartAt *string          `json:"startAt,omitempty"`
-	TagIDs  []string         `json:"tagIds,omitempty"`
-	Targets []map[string]any `json:"targets"`
+	ID       string           `json:"id"`
+	AutoFit  *bool            `json:"autoFit,omitempty"`
+	Cover    any              `json:"cover,omitempty"`
+	Parts    []map[string]any `json:"parts"`
+	Rule     map[string]any   `json:"rule"`
+	Scope    string           `json:"scope"` // one of: following, all
+	Standard map[string]any   `json:"standard,omitempty"`
+	StartAt  *string          `json:"startAt,omitempty"`
+	TagIDs   []string         `json:"tagIds,omitempty"`
+	Targets  []map[string]any `json:"targets"`
+}
+
+// ReportsBlocksOfInput is the input of reports.blocksOf: path, query and body fields in one struct.
+type ReportsBlocksOfInput struct {
+	ID string `json:"id"`
+}
+
+// ReportsFileMakeInput is the input of reports.fileMake: path, query and body fields in one struct.
+type ReportsFileMakeInput struct {
+	RunID string `json:"runId"`
+	Kind  string `json:"kind"` // one of: pptx, xlsx
+}
+
+// ReportsFileRemoveInput is the input of reports.fileRemove: path, query and body fields in one struct.
+type ReportsFileRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ReportsFilesInput is the input of reports.files: path, query and body fields in one struct.
+type ReportsFilesInput struct {
+	ReportID *string `json:"reportId,omitempty"`
+}
+
+// ReportsFromPromptInput is the input of reports.fromPrompt: path, query and body fields in one struct.
+type ReportsFromPromptInput struct {
+	Prompt string `json:"prompt"`
 }
 
 // ReportsGenerateInput is the input of reports.generate: path, query and body fields in one struct.
@@ -1751,9 +4305,73 @@ type ReportsGenerateInput struct {
 	Send *bool  `json:"send,omitempty"`
 }
 
+// ReportsRemoveInput is the input of reports.remove: path, query and body fields in one struct.
+type ReportsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ReportsRevokeInput is the input of reports.revoke: path, query and body fields in one struct.
+type ReportsRevokeInput struct {
+	RunID string `json:"runId"`
+}
+
 // ReportsRunsInput is the input of reports.runs: path, query and body fields in one struct.
 type ReportsRunsInput struct {
 	ReportID *string `json:"reportId,omitempty"`
+}
+
+// ReportsSaveInput is the input of reports.save: path, query and body fields in one struct.
+type ReportsSaveInput struct {
+	Blocks     []any          `json:"blocks,omitempty"`
+	Branding   map[string]any `json:"branding"`
+	ClientID   *string        `json:"clientId,omitempty"`
+	Compare    any            `json:"compare,omitempty"`
+	ID         *string        `json:"id,omitempty"`
+	Lang       *string        `json:"lang,omitempty"`
+	Message    *string        `json:"message,omitempty"`
+	Period     string         `json:"period"` // one of: last_week, last_month, last_7_days, last_30_days
+	Range      any            `json:"range,omitempty"`
+	Recipients []string       `json:"recipients,omitempty"`
+	ReplyTo    *string        `json:"replyTo,omitempty"`
+	Schedule   map[string]any `json:"schedule,omitempty"`
+	Sections   []string       `json:"sections,omitempty"`
+	Summary    *string        `json:"summary,omitempty"`
+}
+
+// ReportsShareInput is the input of reports.share: path, query and body fields in one struct.
+type ReportsShareInput struct {
+	RunID string `json:"runId"`
+}
+
+// ReportsSummariseInput is the input of reports.summarise: path, query and body fields in one struct.
+type ReportsSummariseInput struct {
+	ID string `json:"id"`
+}
+
+// ReportsTemplateRemoveInput is the input of reports.templateRemove: path, query and body fields in one struct.
+type ReportsTemplateRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ReportsTemplateSaveInput is the input of reports.templateSave: path, query and body fields in one struct.
+type ReportsTemplateSaveInput struct {
+	Blocks []any  `json:"blocks"`
+	Name   string `json:"name"`
+}
+
+// ReportsTestSendInput is the input of reports.testSend: path, query and body fields in one struct.
+type ReportsTestSendInput struct {
+	ID string `json:"id"`
+}
+
+// ResearchHeadlineInput is the input of research.headline: path, query and body fields in one struct.
+type ResearchHeadlineInput struct {
+	Text string `json:"text"`
+}
+
+// ResearchTopicInput is the input of research.topic: path, query and body fields in one struct.
+type ResearchTopicInput struct {
+	Topic string `json:"topic"`
 }
 
 // ReviewLinksCreateInput is the input of reviewLinks.create: path, query and body fields in one struct.
@@ -1782,6 +4400,16 @@ type SetTemplatesSaveInput struct {
 	Parts       []map[string]any `json:"parts,omitempty"`
 	SetID       string           `json:"setId"`
 	Targets     map[string]any   `json:"targets,omitempty"`
+}
+
+// SettingsUpdateInput is the input of settings.update: path, query and body fields in one struct.
+type SettingsUpdateInput struct {
+	DefaultPostTime *string `json:"defaultPostTime,omitempty"`
+	NaturalTimes    *bool   `json:"naturalTimes,omitempty"`
+	QueueLowBelow   *int    `json:"queueLowBelow,omitempty"`
+	SlotGapMinutes  *int    `json:"slotGapMinutes,omitempty"`
+	Timezone        *string `json:"timezone,omitempty"`
+	WeekStart       *int    `json:"weekStart,omitempty"`
 }
 
 // SignaturesRemoveInput is the input of signatures.remove: path, query and body fields in one struct.
@@ -1839,6 +4467,26 @@ type SnippetsSaveInput struct {
 	Text     string   `json:"text"`
 }
 
+// StockAttachInput is the input of stock.attach: path, query and body fields in one struct.
+type StockAttachInput struct {
+	AuthorName  *string `json:"authorName,omitempty"`
+	ClientID    *string `json:"clientId,omitempty"`
+	Description *string `json:"description,omitempty"`
+	FolderID    *string `json:"folderId,omitempty"`
+	PageURL     *string `json:"pageUrl,omitempty"`
+	Source      string  `json:"source"` // one of: unsplash, pexels, pixabay, giphy, tenor
+	Track       *string `json:"track,omitempty"`
+	URL         string  `json:"url"`
+}
+
+// StockSearchInput is the input of stock.search: path, query and body fields in one struct.
+type StockSearchInput struct {
+	Source string `json:"source"` // one of: unsplash, pexels, pixabay, giphy, tenor
+	Query  string `json:"query"`
+	Kind   string `json:"kind"` // one of: image, video, gif
+	Page   *int   `json:"page,omitempty"`
+}
+
 // TagsRemoveInput is the input of tags.remove: path, query and body fields in one struct.
 type TagsRemoveInput struct {
 	ID string `json:"id"`
@@ -1886,10 +4534,71 @@ type TasksUpdateInput struct {
 	Text       *string `json:"text,omitempty"`
 }
 
+// UgcFindInput is the input of ugc.find: path, query and body fields in one struct.
+type UgcFindInput struct {
+	Mode     string  `json:"mode"` // one of: hashtag, profile, tagged
+	Query    *string `json:"query,omitempty"`
+	ClientID *string `json:"clientId,omitempty"`
+}
+
+// UgcSaveInput is the input of ugc.save: path, query and body fields in one struct.
+type UgcSaveInput struct {
+	Author   *string `json:"author,omitempty"`
+	Caption  *string `json:"caption,omitempty"`
+	ClientID *string `json:"clientId,omitempty"`
+	FolderID *string `json:"folderId,omitempty"`
+	MediaURL string  `json:"mediaUrl"`
+	PostURL  *string `json:"postUrl,omitempty"`
+}
+
+// ViewsListInput is the input of views.list: path, query and body fields in one struct.
+type ViewsListInput struct {
+	Kind string `json:"kind"` // one of: posts, calendar, inbox, analytics
+}
+
+// ViewsRemoveInput is the input of views.remove: path, query and body fields in one struct.
+type ViewsRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// ViewsSaveInput is the input of views.save: path, query and body fields in one struct.
+type ViewsSaveInput struct {
+	Filters map[string]any `json:"filters"`
+	ID      *string        `json:"id,omitempty"`
+	Kind    string         `json:"kind"` // one of: posts, calendar, inbox, analytics
+	Name    string         `json:"name"`
+	Shared  *bool          `json:"shared,omitempty"`
+}
+
 // WatermarksApplyInput is the input of watermarks.apply: path, query and body fields in one struct.
 type WatermarksApplyInput struct {
 	ID          string `json:"id"`
 	WatermarkID string `json:"watermarkId"`
+}
+
+// WatermarksAssignInput is the input of watermarks.assign: path, query and body fields in one struct.
+type WatermarksAssignInput struct {
+	ChannelID   string  `json:"channelId"`
+	Images      *bool   `json:"images,omitempty"`
+	Videos      *bool   `json:"videos,omitempty"`
+	WatermarkID *string `json:"watermarkId"`
+}
+
+// WatermarksRemoveInput is the input of watermarks.remove: path, query and body fields in one struct.
+type WatermarksRemoveInput struct {
+	ID string `json:"id"`
+}
+
+// WatermarksSaveInput is the input of watermarks.save: path, query and body fields in one struct.
+type WatermarksSaveInput struct {
+	Fx         float64 `json:"fx"`
+	Fy         float64 `json:"fy"`
+	ID         *string `json:"id,omitempty"`
+	MarginPct  float64 `json:"marginPct"`
+	MediaID    string  `json:"mediaId"`
+	Name       string  `json:"name"`
+	OpacityPct int     `json:"opacityPct"`
+	SizePct    int     `json:"sizePct"`
 }
 
 // WebhooksCreateInput is the input of webhooks.create: path, query and body fields in one struct.
@@ -1948,10 +4657,171 @@ type WebhooksUpdateInput struct {
 	Name       *string        `json:"name,omitempty"`
 }
 
+// AccessAssign: Give a member a role and the own-posts-only switch.
+func (c *Client) AccessAssign(ctx context.Context, in AccessAssignInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "access.assign", in, &out, opts...)
+	return out, err
+}
+
+// AccessForChannel: Who can use one channel.
+func (c *Client) AccessForChannel(ctx context.Context, in AccessForChannelInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "access.forChannel", in, &out, opts...)
+	return out, err
+}
+
+// AccessOverview: Get the workspace's access overlay.
+func (c *Client) AccessOverview(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "access.overview", nil, &out, opts...)
+	return out, err
+}
+
+// AccessRemoveRole: Delete a custom role.
+func (c *Client) AccessRemoveRole(ctx context.Context, in AccessRemoveRoleInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "access.removeRole", in, &out, opts...)
+	return out, err
+}
+
+// AccessSaveRole: Create or update a custom role.
+func (c *Client) AccessSaveRole(ctx context.Context, in AccessSaveRoleInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "access.saveRole", in, &out, opts...)
+	return out, err
+}
+
+// AccessSetChannel: Set one member's level on one channel.
+func (c *Client) AccessSetChannel(ctx context.Context, in AccessSetChannelInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "access.setChannel", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateAdd: Add advocates by email.
+func (c *Client) AdvocacyAdvocateAdd(ctx context.Context, in AdvocacyAdvocateAddInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateAdd", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateAddMember: Add a workspace member as an advocate.
+func (c *Client) AdvocacyAdvocateAddMember(ctx context.Context, in AdvocacyAdvocateAddMemberInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateAddMember", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateInvite: Mail an advocate their link again.
+func (c *Client) AdvocacyAdvocateInvite(ctx context.Context, in AdvocacyAdvocateInviteInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateInvite", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateLink: Get an advocate's personal link.
+func (c *Client) AdvocacyAdvocateLink(ctx context.Context, in AdvocacyAdvocateLinkInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateLink", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateRemove: Remove an advocate.
+func (c *Client) AdvocacyAdvocateRemove(ctx context.Context, in AdvocacyAdvocateRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateRemove", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateReport: One advocate's advocacy figures.
+func (c *Client) AdvocacyAdvocateReport(ctx context.Context, in AdvocacyAdvocateReportInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateReport", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateRevoke: Withdraw an advocate's links.
+func (c *Client) AdvocacyAdvocateRevoke(ctx context.Context, in AdvocacyAdvocateRevokeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateRevoke", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocateUpdate: Change an advocate.
+func (c *Client) AdvocacyAdvocateUpdate(ctx context.Context, in AdvocacyAdvocateUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocateUpdate", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyAdvocates: List a programme's advocates.
+func (c *Client) AdvocacyAdvocates(ctx context.Context, in AdvocacyAdvocatesInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.advocates", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyFeedRun: Read the programme's feed now.
+func (c *Client) AdvocacyFeedRun(ctx context.Context, in AdvocacyFeedRunInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.feedRun", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyFromPost: Make a draft story from a post.
+func (c *Client) AdvocacyFromPost(ctx context.Context, in AdvocacyFromPostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.fromPost", in, &out, opts...)
+	return out, err
+}
+
 // AdvocacyLeaderboard: Advocacy leaderboard: points, shares and clicks per advocate.
 func (c *Client) AdvocacyLeaderboard(ctx context.Context, in AdvocacyLeaderboardInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "advocacy.leaderboard", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyProgramRemove: Delete an advocacy programme.
+func (c *Client) AdvocacyProgramRemove(ctx context.Context, in AdvocacyProgramRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.programRemove", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyProgramSave: Create or update an advocacy programme.
+func (c *Client) AdvocacyProgramSave(ctx context.Context, in AdvocacyProgramSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.programSave", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyPrograms: List advocacy programmes.
+func (c *Client) AdvocacyPrograms(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.programs", nil, &out, opts...)
+	return out, err
+}
+
+// AdvocacyReport: Advocacy report of a programme.
+func (c *Client) AdvocacyReport(ctx context.Context, in AdvocacyReportInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.report", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyReportCsv: Advocacy report as CSV.
+func (c *Client) AdvocacyReportCsv(ctx context.Context, in AdvocacyReportCsvInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.reportCsv", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacySchedule: Schedule a story to the caller's own channels.
+func (c *Client) AdvocacySchedule(ctx context.Context, in AdvocacyScheduleInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.schedule", in, &out, opts...)
 	return out, err
 }
 
@@ -1962,6 +4832,13 @@ func (c *Client) AdvocacyStories(ctx context.Context, in AdvocacyStoriesInput, o
 	return out, err
 }
 
+// AdvocacyStoryRemove: Delete a story.
+func (c *Client) AdvocacyStoryRemove(ctx context.Context, in AdvocacyStoryRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.storyRemove", in, &out, opts...)
+	return out, err
+}
+
 // AdvocacyStorySave: Create or update an advocacy story (a draft until published).
 func (c *Client) AdvocacyStorySave(ctx context.Context, in AdvocacyStorySaveInput, opts ...CallOption) (any, error) {
 	var out any
@@ -1969,10 +4846,73 @@ func (c *Client) AdvocacyStorySave(ctx context.Context, in AdvocacyStorySaveInpu
 	return out, err
 }
 
+// AdvocacyStoryStatus: Publish, archive or reopen a story.
+func (c *Client) AdvocacyStoryStatus(ctx context.Context, in AdvocacyStoryStatusInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.storyStatus", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacySuggestionDecide: Accept or decline a suggestion.
+func (c *Client) AdvocacySuggestionDecide(ctx context.Context, in AdvocacySuggestionDecideInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.suggestionDecide", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacySuggestions: List advocates' story suggestions.
+func (c *Client) AdvocacySuggestions(ctx context.Context, in AdvocacySuggestionsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.suggestions", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyTopicRemove: Delete a topic.
+func (c *Client) AdvocacyTopicRemove(ctx context.Context, in AdvocacyTopicRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.topicRemove", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyTopicSave: Create or rename a topic.
+func (c *Client) AdvocacyTopicSave(ctx context.Context, in AdvocacyTopicSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.topicSave", in, &out, opts...)
+	return out, err
+}
+
+// AdvocacyTopics: List a programme's topics.
+func (c *Client) AdvocacyTopics(ctx context.Context, in AdvocacyTopicsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "advocacy.topics", in, &out, opts...)
+	return out, err
+}
+
 // AgentAsk: Ask Indrava's assistant to draft or plan posts.
 func (c *Client) AgentAsk(ctx context.Context, in AgentAskInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "agent.ask", in, &out, opts...)
+	return out, err
+}
+
+// AiCheck: Check a post before it is scheduled.
+func (c *Client) AiCheck(ctx context.Context, in AiCheckInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.check", in, &out, opts...)
+	return out, err
+}
+
+// AiDisclosure: List where each platform takes an AI-generated declaration.
+func (c *Client) AiDisclosure(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.disclosure", nil, &out, opts...)
+	return out, err
+}
+
+// AiDraft: Write a post for each channel, in each channel's voice.
+func (c *Client) AiDraft(ctx context.Context, in AiDraftInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.draft", in, &out, opts...)
 	return out, err
 }
 
@@ -1990,6 +4930,27 @@ func (c *Client) AiImage(ctx context.Context, in AiImageInput, opts ...CallOptio
 	return out, err
 }
 
+// AiRewrite: Rewrite a post with a named action.
+func (c *Client) AiRewrite(ctx context.Context, in AiRewriteInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.rewrite", in, &out, opts...)
+	return out, err
+}
+
+// AiSplit: Cut a long text into thread parts that fit a channel.
+func (c *Client) AiSplit(ctx context.Context, in AiSplitInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.split", in, &out, opts...)
+	return out, err
+}
+
+// AiStatus: Get whether AI is available and this month's use.
+func (c *Client) AiStatus(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.status", nil, &out, opts...)
+	return out, err
+}
+
 // AiVideoStart: Start generating a video into the media library.
 func (c *Client) AiVideoStart(ctx context.Context, in AiVideoStartInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2001,6 +4962,27 @@ func (c *Client) AiVideoStart(ctx context.Context, in AiVideoStartInput, opts ..
 func (c *Client) AiVideoStatus(ctx context.Context, in AiVideoStatusInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "ai.videoStatus", in, &out, opts...)
+	return out, err
+}
+
+// AiVoiceGet: Get the brand voice.
+func (c *Client) AiVoiceGet(ctx context.Context, in *AiVoiceGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.voice.get", in, &out, opts...)
+	return out, err
+}
+
+// AiVoiceRegenerate: Learn the voice again from the best posts and the examples.
+func (c *Client) AiVoiceRegenerate(ctx context.Context, in *AiVoiceRegenerateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.voice.regenerate", in, &out, opts...)
+	return out, err
+}
+
+// AiVoiceSave: Set the brand voice.
+func (c *Client) AiVoiceSave(ctx context.Context, in AiVoiceSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ai.voice.save", in, &out, opts...)
 	return out, err
 }
 
@@ -2060,6 +5042,216 @@ func (c *Client) AiToolsTranslate(ctx context.Context, in AiToolsTranslateInput,
 	return out, err
 }
 
+// AiWritingAutofillGet: Get a channel's AI queue filler.
+func (c *Client) AiWritingAutofillGet(ctx context.Context, in AiWritingAutofillGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.autofill.get", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingAutofillRun: Fill a channel's next empty slot, or its week, now.
+func (c *Client) AiWritingAutofillRun(ctx context.Context, in AiWritingAutofillRunInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.autofill.run", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingAutofillSet: Set a channel's AI queue filler.
+func (c *Client) AiWritingAutofillSet(ctx context.Context, in AiWritingAutofillSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.autofill.set", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingBatch: Write one draft per topic for a channel.
+func (c *Client) AiWritingBatch(ctx context.Context, in AiWritingBatchInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.batch", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingCatalogue: List the built-in writing styles, prompt categories, prompts and commands.
+func (c *Client) AiWritingCatalogue(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.catalogue", nil, &out, opts...)
+	return out, err
+}
+
+// AiWritingCommand: Apply a free instruction to a post or a selection.
+func (c *Client) AiWritingCommand(ctx context.Context, in AiWritingCommandInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.command", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingExtractFile: Read the text of a document, audio or video file.
+func (c *Client) AiWritingExtractFile(ctx context.Context, in AiWritingExtractFileInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.extract.file", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingExtractURL: Read the text of a web page or YouTube video.
+func (c *Client) AiWritingExtractURL(ctx context.Context, in AiWritingExtractURLInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.extract.url", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingHooksCheck: Judge a post's opening line.
+func (c *Client) AiWritingHooksCheck(ctx context.Context, in AiWritingHooksCheckInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.hooks.check", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingHooksRun: Write thread ideas, opening hooks, a rewritten hook, a story version or endings.
+func (c *Client) AiWritingHooksRun(ctx context.Context, in AiWritingHooksRunInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.hooks.run", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingInstructionsList: List standing instructions.
+func (c *Client) AiWritingInstructionsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.instructions.list", nil, &out, opts...)
+	return out, err
+}
+
+// AiWritingInstructionsSet: Set a standing instruction for a command.
+func (c *Client) AiWritingInstructionsSet(ctx context.Context, in AiWritingInstructionsSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.instructions.set", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingOwnKeyGet: Get the workspace's own AI model.
+func (c *Client) AiWritingOwnKeyGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.ownKey.get", nil, &out, opts...)
+	return out, err
+}
+
+// AiWritingOwnKeyRemove: Stop using the workspace's own AI model.
+func (c *Client) AiWritingOwnKeyRemove(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.ownKey.remove", nil, &out, opts...)
+	return out, err
+}
+
+// AiWritingOwnKeySave: Use the workspace's own AI model.
+func (c *Client) AiWritingOwnKeySave(ctx context.Context, in AiWritingOwnKeySaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.ownKey.save", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingPredict: Predict a draft's engagement on a channel.
+func (c *Client) AiWritingPredict(ctx context.Context, in AiWritingPredictInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.predict", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingPromptsList: List saved prompts.
+func (c *Client) AiWritingPromptsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.prompts.list", nil, &out, opts...)
+	return out, err
+}
+
+// AiWritingPromptsRemove: Delete a saved prompt.
+func (c *Client) AiWritingPromptsRemove(ctx context.Context, in AiWritingPromptsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.prompts.remove", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingPromptsSave: Save a prompt.
+func (c *Client) AiWritingPromptsSave(ctx context.Context, in AiWritingPromptsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.prompts.save", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingSaveDrafts: Save generated texts as drafts.
+func (c *Client) AiWritingSaveDrafts(ctx context.Context, in AiWritingSaveDraftsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.saveDrafts", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingSpintax: Rewrite a post as spintax.
+func (c *Client) AiWritingSpintax(ctx context.Context, in AiWritingSpintaxInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.spintax", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingStrategyDrafts: Write a first batch of drafts: one per category per channel.
+func (c *Client) AiWritingStrategyDrafts(ctx context.Context, in AiWritingStrategyDraftsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.strategy.drafts", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingStrategyPropose: Propose platforms, content categories and a weekly schedule.
+func (c *Client) AiWritingStrategyPropose(ctx context.Context, in *AiWritingStrategyProposeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.strategy.propose", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingTranslate: Translate a post into several languages.
+func (c *Client) AiWritingTranslate(ctx context.Context, in AiWritingTranslateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.translate", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingVersions: Write 3 to 5 scored versions of a post per channel.
+func (c *Client) AiWritingVersions(ctx context.Context, in AiWritingVersionsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.versions", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingVoiceLearningFeedback: Record an edit to, or rejection of, an AI text.
+func (c *Client) AiWritingVoiceLearningFeedback(ctx context.Context, in AiWritingVoiceLearningFeedbackInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.voiceLearning.feedback", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingVoiceLearningFromPosts: Queue learning the voice from past posts.
+func (c *Client) AiWritingVoiceLearningFromPosts(ctx context.Context, in *AiWritingVoiceLearningFromPostsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.voiceLearning.fromPosts", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingVoiceLearningFromPostsNow: Learn the voice from past posts now.
+func (c *Client) AiWritingVoiceLearningFromPostsNow(ctx context.Context, in *AiWritingVoiceLearningFromPostsNowInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.voiceLearning.fromPostsNow", in, &out, opts...)
+	return out, err
+}
+
+// AiWritingVoiceLearningFromWebsite: Learn voice, audience and products from a web page.
+func (c *Client) AiWritingVoiceLearningFromWebsite(ctx context.Context, in AiWritingVoiceLearningFromWebsiteInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "aiWriting.voiceLearning.fromWebsite", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsAllPosts: Every post of a period, made in Indrava or found on the platform.
+func (c *Client) AnalyticsAllPosts(ctx context.Context, in AnalyticsAllPostsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analytics.allPosts", in, &out, opts...)
+	return out, err
+}
+
 // AnalyticsAudience: A channel's audience by age, gender, country, city and language.
 func (c *Client) AnalyticsAudience(ctx context.Context, in AnalyticsAudienceInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2116,10 +5308,45 @@ func (c *Client) AnalyticsOverview(ctx context.Context, in AnalyticsOverviewInpu
 	return out, err
 }
 
+// AnalyticsPlatforms: List the platforms that report numbers.
+func (c *Client) AnalyticsPlatforms(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analytics.platforms", nil, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPostTotals: Latest totals of each post published in the last 90 days.
+func (c *Client) AnalyticsPostTotals(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analytics.postTotals", nil, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPostsLatest: The latest numbers of many posts, per channel.
+func (c *Client) AnalyticsPostsLatest(ctx context.Context, in AnalyticsPostsLatestInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analytics.postsLatest", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsReport: Everything a client report needs for one period.
+func (c *Client) AnalyticsReport(ctx context.Context, in AnalyticsReportInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analytics.report", in, &out, opts...)
+	return out, err
+}
+
 // AnalyticsSyncExternal: Read posts made outside Indrava and the audience split now.
 func (c *Client) AnalyticsSyncExternal(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "analytics.syncExternal", nil, &out, opts...)
+	return out, err
+}
+
+// AnalyticsSyncStatus: When the numbers were last read and when the next reads run.
+func (c *Client) AnalyticsSyncStatus(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analytics.syncStatus", nil, &out, opts...)
 	return out, err
 }
 
@@ -2134,6 +5361,69 @@ func (c *Client) AnalyticsTags(ctx context.Context, in AnalyticsTagsInput, opts 
 func (c *Client) AnalyticsTopPosts(ctx context.Context, in AnalyticsTopPostsInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "analytics.topPosts", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsAddAnnotation: Add a note to the charts on one day.
+func (c *Client) AnalyticsPrefsAddAnnotation(ctx context.Context, in AnalyticsPrefsAddAnnotationInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.addAnnotation", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsAnnotations: Chart notes of a period.
+func (c *Client) AnalyticsPrefsAnnotations(ctx context.Context, in AnalyticsPrefsAnnotationsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.annotations", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsGoals: List the workspace's metric goals.
+func (c *Client) AnalyticsPrefsGoals(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.goals", nil, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsMetricSet: The analytics tiles and columns the caller chose.
+func (c *Client) AnalyticsPrefsMetricSet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.metricSet", nil, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsRefreshTakeaway: Score one channel's week again now.
+func (c *Client) AnalyticsPrefsRefreshTakeaway(ctx context.Context, in AnalyticsPrefsRefreshTakeawayInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.refreshTakeaway", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsRemoveAnnotation: Delete a chart note.
+func (c *Client) AnalyticsPrefsRemoveAnnotation(ctx context.Context, in AnalyticsPrefsRemoveAnnotationInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.removeAnnotation", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsRemoveGoal: Remove the goal of one metric.
+func (c *Client) AnalyticsPrefsRemoveGoal(ctx context.Context, in AnalyticsPrefsRemoveGoalInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.removeGoal", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsSaveMetricSet: Choose the analytics tiles and columns to show.
+func (c *Client) AnalyticsPrefsSaveMetricSet(ctx context.Context, in AnalyticsPrefsSaveMetricSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.saveMetricSet", in, &out, opts...)
+	return out, err
+}
+
+// AnalyticsPrefsSetGoal: Set the goal of one metric.
+func (c *Client) AnalyticsPrefsSetGoal(ctx context.Context, in AnalyticsPrefsSetGoalInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "analyticsPrefs.setGoal", in, &out, opts...)
 	return out, err
 }
 
@@ -2165,10 +5455,31 @@ func (c *Client) ApprovalsList(ctx context.Context, in *ApprovalsListInput, opts
 	return out, err
 }
 
+// ApprovalsRecordElsewhere: Record an approval given outside Indrava.
+func (c *Client) ApprovalsRecordElsewhere(ctx context.Context, in ApprovalsRecordElsewhereInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "approvals.recordElsewhere", in, &out, opts...)
+	return out, err
+}
+
 // ApprovalsRequestMany: Submit up to 100 drafts for approval in one call.
 func (c *Client) ApprovalsRequestMany(ctx context.Context, in ApprovalsRequestManyInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "approvals.requestMany", in, &out, opts...)
+	return out, err
+}
+
+// ApprovalsSettingsGet: Get the approval workflow of the workspace or one client.
+func (c *Client) ApprovalsSettingsGet(ctx context.Context, in *ApprovalsSettingsGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "approvals.settings.get", in, &out, opts...)
+	return out, err
+}
+
+// ApprovalsSettingsSet: Set the approval workflow of the workspace or one client.
+func (c *Client) ApprovalsSettingsSet(ctx context.Context, in ApprovalsSettingsSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "approvals.settings.set", in, &out, opts...)
 	return out, err
 }
 
@@ -2186,10 +5497,66 @@ func (c *Client) ApprovalsWithdraw(ctx context.Context, in ApprovalsWithdrawInpu
 	return out, err
 }
 
+// ApprovalsWorkflowsList: List named approval workflows.
+func (c *Client) ApprovalsWorkflowsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "approvals.workflows.list", nil, &out, opts...)
+	return out, err
+}
+
+// ApprovalsWorkflowsRemove: Delete a named approval workflow.
+func (c *Client) ApprovalsWorkflowsRemove(ctx context.Context, in ApprovalsWorkflowsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "approvals.workflows.remove", in, &out, opts...)
+	return out, err
+}
+
+// ApprovalsWorkflowsSave: Create or replace a named approval workflow.
+func (c *Client) ApprovalsWorkflowsSave(ctx context.Context, in ApprovalsWorkflowsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "approvals.workflows.save", in, &out, opts...)
+	return out, err
+}
+
+// AuditActions: List the actions the audit trail records.
+func (c *Client) AuditActions(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "audit.actions", nil, &out, opts...)
+	return out, err
+}
+
+// AuditList: List the workspace's audit trail.
+func (c *Client) AuditList(ctx context.Context, in *AuditListInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "audit.list", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsCommentProviders: Platforms comment rules work on.
+func (c *Client) AutomationsCommentProviders(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.commentProviders", nil, &out, opts...)
+	return out, err
+}
+
 // AutomationsContacts: People who gave an address in an automation flow.
 func (c *Client) AutomationsContacts(ctx context.Context, in *AutomationsContactsInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "automations.contacts", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsContactsCsv: Flow contacts as CSV.
+func (c *Client) AutomationsContactsCsv(ctx context.Context, in *AutomationsContactsCsvInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.contactsCsv", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsDefaults: Rules each channel's new posts join by default.
+func (c *Client) AutomationsDefaults(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.defaults", nil, &out, opts...)
 	return out, err
 }
 
@@ -2214,10 +5581,24 @@ func (c *Client) AutomationsFollowUps(ctx context.Context, in AutomationsFollowU
 	return out, err
 }
 
+// AutomationsForPost: The rules a post can be picked for.
+func (c *Client) AutomationsForPost(ctx context.Context, in AutomationsForPostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.forPost", in, &out, opts...)
+	return out, err
+}
+
 // AutomationsHistory: Automation run history across rules, filtered by rule, status and dates.
 func (c *Client) AutomationsHistory(ctx context.Context, in *AutomationsHistoryInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "automations.history", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsJobsForPost: A post's timed automation jobs.
+func (c *Client) AutomationsJobsForPost(ctx context.Context, in AutomationsJobsForPostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.jobsForPost", in, &out, opts...)
 	return out, err
 }
 
@@ -2235,6 +5616,13 @@ func (c *Client) AutomationsNumbers(ctx context.Context, opts ...CallOption) (an
 	return out, err
 }
 
+// AutomationsPick: Pick a post for a rule, or take it out.
+func (c *Client) AutomationsPick(ctx context.Context, in AutomationsPickInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.pick", in, &out, opts...)
+	return out, err
+}
+
 // AutomationsPostRanking: Posts ranked by how many automation runs they brought.
 func (c *Client) AutomationsPostRanking(ctx context.Context, in *AutomationsPostRankingInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2242,10 +5630,31 @@ func (c *Client) AutomationsPostRanking(ctx context.Context, in *AutomationsPost
 	return out, err
 }
 
+// AutomationsRecap: A direct-message campaign's recap.
+func (c *Client) AutomationsRecap(ctx context.Context, in AutomationsRecapInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.recap", in, &out, opts...)
+	return out, err
+}
+
 // AutomationsRemove: Delete an automation rule and its run history.
 func (c *Client) AutomationsRemove(ctx context.Context, in AutomationsRemoveInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "automations.remove", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsReorder: Set the order rules see a message in.
+func (c *Client) AutomationsReorder(ctx context.Context, in AutomationsReorderInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.reorder", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsRepostProviders: Platforms a repost action works on.
+func (c *Client) AutomationsRepostProviders(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.repostProviders", nil, &out, opts...)
 	return out, err
 }
 
@@ -2263,6 +5672,90 @@ func (c *Client) AutomationsSave(ctx context.Context, in AutomationsSaveInput, o
 	return out, err
 }
 
+// AutomationsSaveRule: Create a rule-builder rule, or with `id` change one.
+func (c *Client) AutomationsSaveRule(ctx context.Context, in AutomationsSaveRuleInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.saveRule", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsSetDefaults: Set the rules a channel's new posts join.
+func (c *Client) AutomationsSetDefaults(ctx context.Context, in AutomationsSetDefaultsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.setDefaults", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsTemplates: Ready-made rule structures.
+func (c *Client) AutomationsTemplates(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.templates", nil, &out, opts...)
+	return out, err
+}
+
+// AutomationsTest: Try a comment rule without saving it.
+func (c *Client) AutomationsTest(ctx context.Context, in AutomationsTestInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.test", in, &out, opts...)
+	return out, err
+}
+
+// AutomationsUsage: Automatic answers used this month.
+func (c *Client) AutomationsUsage(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "automations.usage", nil, &out, opts...)
+	return out, err
+}
+
+// BillingInvoices: List the workspace's invoices.
+func (c *Client) BillingInvoices(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "billing.invoices", nil, &out, opts...)
+	return out, err
+}
+
+// BillingPreview: Preview the next invoice after a plan change.
+func (c *Client) BillingPreview(ctx context.Context, in BillingPreviewInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "billing.preview", in, &out, opts...)
+	return out, err
+}
+
+// BillingRetention: The discount offered in place of cancelling.
+func (c *Client) BillingRetention(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "billing.retention", nil, &out, opts...)
+	return out, err
+}
+
+// BillingStatus: The workspace's plan, usage of each limit and the plans on offer.
+func (c *Client) BillingStatus(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "billing.status", nil, &out, opts...)
+	return out, err
+}
+
+// BioClone: Copy a page under a new address.
+func (c *Client) BioClone(ctx context.Context, in BioCloneInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.clone", in, &out, opts...)
+	return out, err
+}
+
+// BioImportLinktree: Read a public Linktree page into a draft.
+func (c *Client) BioImportLinktree(ctx context.Context, in BioImportLinktreeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.importLinktree", in, &out, opts...)
+	return out, err
+}
+
+// BioImportPosts: Add a channel's last 50 posts to the grid.
+func (c *Client) BioImportPosts(ctx context.Context, in BioImportPostsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.importPosts", in, &out, opts...)
+	return out, err
+}
+
 // BioList: List link-in-bio pages with their public addresses.
 func (c *Client) BioList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
@@ -2270,10 +5763,213 @@ func (c *Client) BioList(ctx context.Context, opts ...CallOption) (any, error) {
 	return out, err
 }
 
+// BioPostLinks: A post's links in the page grid.
+func (c *Client) BioPostLinks(ctx context.Context, in BioPostLinksInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.postLinks", in, &out, opts...)
+	return out, err
+}
+
+// BioPreview: Render an unsaved page as HTML.
+func (c *Client) BioPreview(ctx context.Context, in BioPreviewInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.preview", in, &out, opts...)
+	return out, err
+}
+
+// BioRemove: Delete a link-in-bio page.
+func (c *Client) BioRemove(ctx context.Context, in BioRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.remove", in, &out, opts...)
+	return out, err
+}
+
+// BioRemoveSignup: Delete one sign-up.
+func (c *Client) BioRemoveSignup(ctx context.Context, in BioRemoveSignupInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.removeSignup", in, &out, opts...)
+	return out, err
+}
+
+// BioSave: Create or replace a link-in-bio page.
+func (c *Client) BioSave(ctx context.Context, in BioSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.save", in, &out, opts...)
+	return out, err
+}
+
+// BioSetPostLinks: Put a post in the page grid with its links.
+func (c *Client) BioSetPostLinks(ctx context.Context, in BioSetPostLinksInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.setPostLinks", in, &out, opts...)
+	return out, err
+}
+
+// BioSignups: List the addresses left in a page's sign-up form.
+func (c *Client) BioSignups(ctx context.Context, in BioSignupsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.signups", in, &out, opts...)
+	return out, err
+}
+
+// BioSignupsCsv: A page's sign-ups as CSV.
+func (c *Client) BioSignupsCsv(ctx context.Context, in BioSignupsCsvInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.signupsCsv", in, &out, opts...)
+	return out, err
+}
+
 // BioStats: Views, clicks and click-through of a bio page.
 func (c *Client) BioStats(ctx context.Context, in BioStatsInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "bio.stats", in, &out, opts...)
+	return out, err
+}
+
+// BioStatsCsv: A page's numbers as CSV.
+func (c *Client) BioStatsCsv(ctx context.Context, in BioStatsCsvInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bio.statsCsv", in, &out, opts...)
+	return out, err
+}
+
+// BoardAssign: Assign posts to a member.
+func (c *Client) BoardAssign(ctx context.Context, in BoardAssignInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.assign", in, &out, opts...)
+	return out, err
+}
+
+// BoardAssignments: Stage and assignee of posts.
+func (c *Client) BoardAssignments(ctx context.Context, in BoardAssignmentsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.assignments", in, &out, opts...)
+	return out, err
+}
+
+// BoardFreeSlots: Next free posting times of a channel.
+func (c *Client) BoardFreeSlots(ctx context.Context, in BoardFreeSlotsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.freeSlots", in, &out, opts...)
+	return out, err
+}
+
+// BoardGrid: A channel's feed grid.
+func (c *Client) BoardGrid(ctx context.Context, in BoardGridInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.grid", in, &out, opts...)
+	return out, err
+}
+
+// BoardSetStage: Move posts to a stage.
+func (c *Client) BoardSetStage(ctx context.Context, in BoardSetStageInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.setStage", in, &out, opts...)
+	return out, err
+}
+
+// BoardStageRemove: Delete a board stage.
+func (c *Client) BoardStageRemove(ctx context.Context, in BoardStageRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.stageRemove", in, &out, opts...)
+	return out, err
+}
+
+// BoardStageReorder: Reorder the board's stages.
+func (c *Client) BoardStageReorder(ctx context.Context, in BoardStageReorderInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.stageReorder", in, &out, opts...)
+	return out, err
+}
+
+// BoardStageSave: Create or rename a board stage.
+func (c *Client) BoardStageSave(ctx context.Context, in BoardStageSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.stageSave", in, &out, opts...)
+	return out, err
+}
+
+// BoardStages: List the board's stages.
+func (c *Client) BoardStages(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "board.stages", nil, &out, opts...)
+	return out, err
+}
+
+// BrandKitGet: The brand kit templates are filled with.
+func (c *Client) BrandKitGet(ctx context.Context, in *BrandKitGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "brandKit.get", in, &out, opts...)
+	return out, err
+}
+
+// BrandKitReset: Reset the brand kit.
+func (c *Client) BrandKitReset(ctx context.Context, in *BrandKitResetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "brandKit.reset", in, &out, opts...)
+	return out, err
+}
+
+// BrandKitSave: Save the brand kit.
+func (c *Client) BrandKitSave(ctx context.Context, in BrandKitSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "brandKit.save", in, &out, opts...)
+	return out, err
+}
+
+// BrandingClear: Clear the white-label brand.
+func (c *Client) BrandingClear(ctx context.Context, in *BrandingClearInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "branding.clear", in, &out, opts...)
+	return out, err
+}
+
+// BrandingGet: The brand the app shows the caller.
+func (c *Client) BrandingGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "branding.get", nil, &out, opts...)
+	return out, err
+}
+
+// BrandingSave: Save the white-label brand.
+func (c *Client) BrandingSave(ctx context.Context, in BrandingSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "branding.save", in, &out, opts...)
+	return out, err
+}
+
+// BrandingSettings: The stored white-label brand.
+func (c *Client) BrandingSettings(ctx context.Context, in *BrandingSettingsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "branding.settings", in, &out, opts...)
+	return out, err
+}
+
+// BroadcastsCampaignsHistory: What went out under a broadcast campaign, per partner.
+func (c *Client) BroadcastsCampaignsHistory(ctx context.Context, in BroadcastsCampaignsHistoryInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.campaigns.history", in, &out, opts...)
+	return out, err
+}
+
+// BroadcastsCampaignsList: List broadcast campaigns.
+func (c *Client) BroadcastsCampaignsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.campaigns.list", nil, &out, opts...)
+	return out, err
+}
+
+// BroadcastsCampaignsRemove: Delete a broadcast campaign.
+func (c *Client) BroadcastsCampaignsRemove(ctx context.Context, in BroadcastsCampaignsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.campaigns.remove", in, &out, opts...)
+	return out, err
+}
+
+// BroadcastsCampaignsSave: Create a broadcast campaign, or change one with `id`.
+func (c *Client) BroadcastsCampaignsSave(ctx context.Context, in BroadcastsCampaignsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.campaigns.save", in, &out, opts...)
 	return out, err
 }
 
@@ -2302,6 +5998,13 @@ func (c *Client) BroadcastsGroupsList(ctx context.Context, opts ...CallOption) (
 func (c *Client) BroadcastsGroupsMembers(ctx context.Context, in BroadcastsGroupsMembersInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "broadcasts.groups.members", in, &out, opts...)
+	return out, err
+}
+
+// BroadcastsGroupsPatch: Change some fields of a broadcast group.
+func (c *Client) BroadcastsGroupsPatch(ctx context.Context, in BroadcastsGroupsPatchInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.groups.patch", in, &out, opts...)
 	return out, err
 }
 
@@ -2368,6 +6071,20 @@ func (c *Client) BroadcastsMessagesVersions(ctx context.Context, in BroadcastsMe
 	return out, err
 }
 
+// BroadcastsPartnersBulk: Change the same fields on many broadcast partners.
+func (c *Client) BroadcastsPartnersBulk(ctx context.Context, in BroadcastsPartnersBulkInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.partners.bulk", in, &out, opts...)
+	return out, err
+}
+
+// BroadcastsPartnersCheck: Check partner webhooks without posting.
+func (c *Client) BroadcastsPartnersCheck(ctx context.Context, in *BroadcastsPartnersCheckInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.partners.check", in, &out, opts...)
+	return out, err
+}
+
 // BroadcastsPartnersExport: Export broadcast partners.
 func (c *Client) BroadcastsPartnersExport(ctx context.Context, in *BroadcastsPartnersExportInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2386,6 +6103,13 @@ func (c *Client) BroadcastsPartnersImport(ctx context.Context, in BroadcastsPart
 func (c *Client) BroadcastsPartnersList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "broadcasts.partners.list", nil, &out, opts...)
+	return out, err
+}
+
+// BroadcastsPartnersPatch: Change some fields of a broadcast partner.
+func (c *Client) BroadcastsPartnersPatch(ctx context.Context, in BroadcastsPartnersPatchInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.partners.patch", in, &out, opts...)
 	return out, err
 }
 
@@ -2435,6 +6159,13 @@ func (c *Client) BroadcastsPostsRetryFailed(ctx context.Context, in BroadcastsPo
 func (c *Client) BroadcastsPreview(ctx context.Context, in BroadcastsPreviewInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "broadcasts.preview", in, &out, opts...)
+	return out, err
+}
+
+// BroadcastsSendTest: Send a group's broadcast to its test webhook.
+func (c *Client) BroadcastsSendTest(ctx context.Context, in BroadcastsSendTestInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "broadcasts.sendTest", in, &out, opts...)
 	return out, err
 }
 
@@ -2494,6 +6225,13 @@ func (c *Client) BroadcastsWebhooksUpdate(ctx context.Context, in BroadcastsWebh
 	return out, err
 }
 
+// BulkCreateRow: Import one row.
+func (c *Client) BulkCreateRow(ctx context.Context, in BulkCreateRowInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bulk.createRow", in, &out, opts...)
+	return out, err
+}
+
 // BulkExport: Export the plan as a CSV.
 func (c *Client) BulkExport(ctx context.Context, in *BulkExportInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2508,10 +6246,122 @@ func (c *Client) BulkImport(ctx context.Context, in *BulkImportInput, opts ...Ca
 	return out, err
 }
 
+// BulkLinks: Read the title and description of many addresses.
+func (c *Client) BulkLinks(ctx context.Context, in BulkLinksInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bulk.links", in, &out, opts...)
+	return out, err
+}
+
+// BulkPinterest: Send one pin to many boards.
+func (c *Client) BulkPinterest(ctx context.Context, in BulkPinterestInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bulk.pinterest", in, &out, opts...)
+	return out, err
+}
+
 // BulkTemplate: Download the CSV template for bulk import.
 func (c *Client) BulkTemplate(ctx context.Context, in *BulkTemplateInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "bulk.template", in, &out, opts...)
+	return out, err
+}
+
+// BulkValidate: Check import rows without creating anything.
+func (c *Client) BulkValidate(ctx context.Context, in *BulkValidateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "bulk.validate", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsAttach: Add posts to a campaign.
+func (c *Client) CampaignsAttach(ctx context.Context, in CampaignsAttachInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.attach", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsDetach: Take posts out of a campaign.
+func (c *Client) CampaignsDetach(ctx context.Context, in CampaignsDetachInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.detach", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsForPosts: Campaigns of some posts.
+func (c *Client) CampaignsForPosts(ctx context.Context, in CampaignsForPostsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.forPosts", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsGet: Get a campaign with its numbers.
+func (c *Client) CampaignsGet(ctx context.Context, in CampaignsGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.get", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsInsights: Write a campaign's summary with AI.
+func (c *Client) CampaignsInsights(ctx context.Context, in CampaignsInsightsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.insights", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsList: List campaigns.
+func (c *Client) CampaignsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.list", nil, &out, opts...)
+	return out, err
+}
+
+// CampaignsRemove: Delete a campaign.
+func (c *Client) CampaignsRemove(ctx context.Context, in CampaignsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.remove", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsSave: Create or update a campaign.
+func (c *Client) CampaignsSave(ctx context.Context, in CampaignsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.save", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsShare: Make a public link to a campaign.
+func (c *Client) CampaignsShare(ctx context.Context, in CampaignsShareInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.share", in, &out, opts...)
+	return out, err
+}
+
+// CampaignsUnshare: Withdraw a campaign's public link.
+func (c *Client) CampaignsUnshare(ctx context.Context, in CampaignsUnshareInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "campaigns.unshare", in, &out, opts...)
+	return out, err
+}
+
+// ChannelMoveMove: Move channels, with their logins and history, to another workspace you manage.
+func (c *Client) ChannelMoveMove(ctx context.Context, in ChannelMoveMoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelMove.move", in, &out, opts...)
+	return out, err
+}
+
+// ChannelMoveOptions: The workspaces these channels can move to, and the channels that go with them.
+func (c *Client) ChannelMoveOptions(ctx context.Context, in ChannelMoveOptionsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelMove.options", in, &out, opts...)
+	return out, err
+}
+
+// ChannelMoveWorkspace: Create a workspace you administer, to move channels into.
+func (c *Client) ChannelMoveWorkspace(ctx context.Context, in ChannelMoveWorkspaceInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelMove.workspace", in, &out, opts...)
 	return out, err
 }
 
@@ -2557,10 +6407,17 @@ func (c *Client) ChannelsEnable(ctx context.Context, in ChannelsEnableInput, opt
 	return out, err
 }
 
-// ChannelsFieldOptions: List the choices of a live settings field.
+// ChannelsFieldOptions: List the choices of the live settings fields.
 func (c *Client) ChannelsFieldOptions(ctx context.Context, in ChannelsFieldOptionsInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "channels.fieldOptions", in, &out, opts...)
+	return out, err
+}
+
+// ChannelsFieldOptionsQuery: List the choices of a live settings field, the form's values in the body.
+func (c *Client) ChannelsFieldOptionsQuery(ctx context.Context, in ChannelsFieldOptionsQueryInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channels.fieldOptionsQuery", in, &out, opts...)
 	return out, err
 }
 
@@ -2599,7 +6456,7 @@ func (c *Client) ChannelsRemove(ctx context.Context, in ChannelsRemoveInput, opt
 	return out, err
 }
 
-// ChannelsRename: Give a channel a display name of your own.
+// ChannelsRename: Rename a channel or set the post settings its posts start with.
 func (c *Client) ChannelsRename(ctx context.Context, in ChannelsRenameInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "channels.rename", in, &out, opts...)
@@ -2613,6 +6470,13 @@ func (c *Client) ChannelsSetPreferences(ctx context.Context, in ChannelsSetPrefe
 	return out, err
 }
 
+// ChannelsSetPrivate: Make a channel private to the caller, or release it.
+func (c *Client) ChannelsSetPrivate(ctx context.Context, in ChannelsSetPrivateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channels.setPrivate", in, &out, opts...)
+	return out, err
+}
+
 // ChannelsUpdateCredentials: Replace the credentials of a channel that connects with fields.
 func (c *Client) ChannelsUpdateCredentials(ctx context.Context, in ChannelsUpdateCredentialsInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2620,10 +6484,45 @@ func (c *Client) ChannelsUpdateCredentials(ctx context.Context, in ChannelsUpdat
 	return out, err
 }
 
+// ClientsAssign: Move channels and posts to a client, or to none with `clientId: null`.
+func (c *Client) ClientsAssign(ctx context.Context, in ClientsAssignInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "clients.assign", in, &out, opts...)
+	return out, err
+}
+
 // ClientsList: List clients.
 func (c *Client) ClientsList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "clients.list", nil, &out, opts...)
+	return out, err
+}
+
+// ClientsMembersList: List members limited to some clients.
+func (c *Client) ClientsMembersList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "clients.members.list", nil, &out, opts...)
+	return out, err
+}
+
+// ClientsMembersSet: Limit a member to some clients.
+func (c *Client) ClientsMembersSet(ctx context.Context, in ClientsMembersSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "clients.members.set", in, &out, opts...)
+	return out, err
+}
+
+// ClientsRemove: Delete a client; its channels and posts stay, without a client.
+func (c *Client) ClientsRemove(ctx context.Context, in ClientsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "clients.remove", in, &out, opts...)
+	return out, err
+}
+
+// ClientsSave: Create a client, or rename one with `id`.
+func (c *Client) ClientsSave(ctx context.Context, in ClientsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "clients.save", in, &out, opts...)
 	return out, err
 }
 
@@ -2683,10 +6582,129 @@ func (c *Client) CompetitorsAdd(ctx context.Context, in CompetitorsAddInput, opt
 	return out, err
 }
 
+// CompetitorsDetail: One competitor in detail.
+func (c *Client) CompetitorsDetail(ctx context.Context, in CompetitorsDetailInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "competitors.detail", in, &out, opts...)
+	return out, err
+}
+
 // CompetitorsList: List the followed competitors with their numbers.
 func (c *Client) CompetitorsList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "competitors.list", nil, &out, opts...)
+	return out, err
+}
+
+// CompetitorsNetworks: List networks whose accounts can be followed.
+func (c *Client) CompetitorsNetworks(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "competitors.networks", nil, &out, opts...)
+	return out, err
+}
+
+// CompetitorsRefresh: Read a competitor's numbers now.
+func (c *Client) CompetitorsRefresh(ctx context.Context, in CompetitorsRefreshInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "competitors.refresh", in, &out, opts...)
+	return out, err
+}
+
+// CompetitorsRemove: Stop following a competitor.
+func (c *Client) CompetitorsRemove(ctx context.Context, in CompetitorsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "competitors.remove", in, &out, opts...)
+	return out, err
+}
+
+// CompetitorsStar: Star or unstar a competitor.
+func (c *Client) CompetitorsStar(ctx context.Context, in CompetitorsStarInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "competitors.star", in, &out, opts...)
+	return out, err
+}
+
+// ComposeLinkCard: Get a public page's link card.
+func (c *Client) ComposeLinkCard(ctx context.Context, in ComposeLinkCardInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "compose.linkCard", in, &out, opts...)
+	return out, err
+}
+
+// ComposeMediaProblems: Check attached media against each channel.
+func (c *Client) ComposeMediaProblems(ctx context.Context, in ComposeMediaProblemsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "compose.mediaProblems", in, &out, opts...)
+	return out, err
+}
+
+// ComposeStagger: Spread a scheduled post over its channels.
+func (c *Client) ComposeStagger(ctx context.Context, in ComposeStaggerInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "compose.stagger", in, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsChannelDefaults: List each channel's default post settings.
+func (c *Client) ComposePrefsChannelDefaults(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.channelDefaults", nil, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsFinishers: List saved closing posts.
+func (c *Client) ComposePrefsFinishers(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.finishers", nil, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsGet: Get the caller's composer preferences.
+func (c *Client) ComposePrefsGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.get", nil, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsRemoveFinisher: Delete a closing post.
+func (c *Client) ComposePrefsRemoveFinisher(ctx context.Context, in ComposePrefsRemoveFinisherInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.removeFinisher", in, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsSaveChannelDefault: Replace a channel's default post settings.
+func (c *Client) ComposePrefsSaveChannelDefault(ctx context.Context, in ComposePrefsSaveChannelDefaultInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.saveChannelDefault", in, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsSaveFinisher: Create or update a closing post.
+func (c *Client) ComposePrefsSaveFinisher(ctx context.Context, in ComposePrefsSaveFinisherInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.saveFinisher", in, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsSet: Change the caller's composer preferences.
+func (c *Client) ComposePrefsSet(ctx context.Context, in *ComposePrefsSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.set", in, &out, opts...)
+	return out, err
+}
+
+// ComposePrefsSetUndo: Set how long publish-now waits so it can be undone.
+func (c *Client) ComposePrefsSetUndo(ctx context.Context, in ComposePrefsSetUndoInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "composePrefs.setUndo", in, &out, opts...)
+	return out, err
+}
+
+// ConnectionsClient: The workspace's own app for a platform.
+func (c *Client) ConnectionsClient(ctx context.Context, in ConnectionsClientInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "connections.client", in, &out, opts...)
 	return out, err
 }
 
@@ -2697,10 +6715,17 @@ func (c *Client) ConnectionsComplete(ctx context.Context, in ConnectionsComplete
 	return out, err
 }
 
-// ConnectionsInviteLinkCreate: Create a one-hour link that lets someone without an account connect a channel.
-func (c *Client) ConnectionsInviteLinkCreate(ctx context.Context, in ConnectionsInviteLinkCreateInput, opts ...CallOption) (any, error) {
+// ConnectionsInviteLinkCreate: Create a link that lets someone without an account connect a channel.
+func (c *Client) ConnectionsInviteLinkCreate(ctx context.Context, in *ConnectionsInviteLinkCreateInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "connections.inviteLink.create", in, &out, opts...)
+	return out, err
+}
+
+// ConnectionsInviteLinkGet: Whether a connect link was used, and the channels it connected.
+func (c *Client) ConnectionsInviteLinkGet(ctx context.Context, in ConnectionsInviteLinkGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "connections.inviteLink.get", in, &out, opts...)
 	return out, err
 }
 
@@ -2725,6 +6750,13 @@ func (c *Client) ConnectionsReconnect(ctx context.Context, in ConnectionsReconne
 	return out, err
 }
 
+// ConnectionsSetClient: Use the workspace's own app for a platform.
+func (c *Client) ConnectionsSetClient(ctx context.Context, in ConnectionsSetClientInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "connections.setClient", in, &out, opts...)
+	return out, err
+}
+
 // ConnectionsStart: Get the sign-in URL that connects a channel on an OAuth platform.
 func (c *Client) ConnectionsStart(ctx context.Context, in ConnectionsStartInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2736,6 +6768,146 @@ func (c *Client) ConnectionsStart(ctx context.Context, in ConnectionsStartInput,
 func (c *Client) ConnectionsStatus(ctx context.Context, in ConnectionsStatusInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "connections.status", in, &out, opts...)
+	return out, err
+}
+
+// ContactsAddNote: Add a note to a contact.
+func (c *Client) ContactsAddNote(ctx context.Context, in ContactsAddNoteInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.addNote", in, &out, opts...)
+	return out, err
+}
+
+// ContactsExportCsv: Contacts as CSV.
+func (c *Client) ContactsExportCsv(ctx context.Context, in *ContactsExportCsvInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.exportCsv", in, &out, opts...)
+	return out, err
+}
+
+// ContactsGet: One contact's profile.
+func (c *Client) ContactsGet(ctx context.Context, in ContactsGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.get", in, &out, opts...)
+	return out, err
+}
+
+// ContactsList: List contacts.
+func (c *Client) ContactsList(ctx context.Context, in *ContactsListInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.list", in, &out, opts...)
+	return out, err
+}
+
+// ContactsListsCreate: Create a contact list.
+func (c *Client) ContactsListsCreate(ctx context.Context, in ContactsListsCreateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.lists.create", in, &out, opts...)
+	return out, err
+}
+
+// ContactsListsList: List contact lists.
+func (c *Client) ContactsListsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.lists.list", nil, &out, opts...)
+	return out, err
+}
+
+// ContactsListsMembers: Add contacts to a hand-made list, or take them off.
+func (c *Client) ContactsListsMembers(ctx context.Context, in ContactsListsMembersInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.lists.members", in, &out, opts...)
+	return out, err
+}
+
+// ContactsListsRebuild: Refill a list that fills itself.
+func (c *Client) ContactsListsRebuild(ctx context.Context, in ContactsListsRebuildInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.lists.rebuild", in, &out, opts...)
+	return out, err
+}
+
+// ContactsListsRemove: Delete a contact list.
+func (c *Client) ContactsListsRemove(ctx context.Context, in ContactsListsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.lists.remove", in, &out, opts...)
+	return out, err
+}
+
+// ContactsMerge: Merge another contact into this one.
+func (c *Client) ContactsMerge(ctx context.Context, in ContactsMergeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.merge", in, &out, opts...)
+	return out, err
+}
+
+// ContactsTotal: How many contacts there are.
+func (c *Client) ContactsTotal(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.total", nil, &out, opts...)
+	return out, err
+}
+
+// ContactsUpdate: Change a contact.
+func (c *Client) ContactsUpdate(ctx context.Context, in ContactsUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "contacts.update", in, &out, opts...)
+	return out, err
+}
+
+// DesignsCarousel: Write carousels with AI and lay them out.
+func (c *Client) DesignsCarousel(ctx context.Context, in DesignsCarouselInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.carousel", in, &out, opts...)
+	return out, err
+}
+
+// DesignsFill: Fill a template with the brand kit and inputs.
+func (c *Client) DesignsFill(ctx context.Context, in DesignsFillInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.fill", in, &out, opts...)
+	return out, err
+}
+
+// DesignsFromLink: Read a web page as card material.
+func (c *Client) DesignsFromLink(ctx context.Context, in DesignsFromLinkInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.fromLink", in, &out, opts...)
+	return out, err
+}
+
+// DesignsFromPost: Read a post on X, Bluesky or Mastodon as card material.
+func (c *Client) DesignsFromPost(ctx context.Context, in DesignsFromPostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.fromPost", in, &out, opts...)
+	return out, err
+}
+
+// DesignsGet: Get one design with its document.
+func (c *Client) DesignsGet(ctx context.Context, in DesignsGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.get", in, &out, opts...)
+	return out, err
+}
+
+// DesignsList: List designs.
+func (c *Client) DesignsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.list", nil, &out, opts...)
+	return out, err
+}
+
+// DesignsMissingMedia: Which of these media files no longer exist.
+func (c *Client) DesignsMissingMedia(ctx context.Context, in DesignsMissingMediaInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.missingMedia", in, &out, opts...)
+	return out, err
+}
+
+// DesignsRemove: Delete a design.
+func (c *Client) DesignsRemove(ctx context.Context, in DesignsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.remove", in, &out, opts...)
 	return out, err
 }
 
@@ -2753,10 +6925,143 @@ func (c *Client) DesignsRenderStatus(ctx context.Context, in DesignsRenderStatus
 	return out, err
 }
 
+// DesignsSave: Create or update a design.
+func (c *Client) DesignsSave(ctx context.Context, in DesignsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.save", in, &out, opts...)
+	return out, err
+}
+
 // DesignsTemplatesList: List design templates.
 func (c *Client) DesignsTemplatesList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "designs.templates.list", nil, &out, opts...)
+	return out, err
+}
+
+// DesignsTemplatesRemove: Delete a workspace template.
+func (c *Client) DesignsTemplatesRemove(ctx context.Context, in DesignsTemplatesRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.templates.remove", in, &out, opts...)
+	return out, err
+}
+
+// DesignsTemplatesSave: Save a page of a design as a workspace template.
+func (c *Client) DesignsTemplatesSave(ctx context.Context, in DesignsTemplatesSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "designs.templates.save", in, &out, opts...)
+	return out, err
+}
+
+// DestinationsCreate: Add a chat destination.
+func (c *Client) DestinationsCreate(ctx context.Context, in DestinationsCreateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "destinations.create", in, &out, opts...)
+	return out, err
+}
+
+// DestinationsKinds: List the kinds of news a destination can take.
+func (c *Client) DestinationsKinds(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "destinations.kinds", nil, &out, opts...)
+	return out, err
+}
+
+// DestinationsList: List chat destinations for notifications.
+func (c *Client) DestinationsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "destinations.list", nil, &out, opts...)
+	return out, err
+}
+
+// DestinationsRemove: Delete a chat destination.
+func (c *Client) DestinationsRemove(ctx context.Context, in DestinationsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "destinations.remove", in, &out, opts...)
+	return out, err
+}
+
+// DestinationsTest: Send a test message to a chat destination.
+func (c *Client) DestinationsTest(ctx context.Context, in map[string]any, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "destinations.test", in, &out, opts...)
+	return out, err
+}
+
+// DestinationsUpdate: Rename a chat destination, change its kinds or switch it.
+func (c *Client) DestinationsUpdate(ctx context.Context, in DestinationsUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "destinations.update", in, &out, opts...)
+	return out, err
+}
+
+// DevelopersInfo: API facts: base URL, scopes and app events.
+func (c *Client) DevelopersInfo(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "developers.info", nil, &out, opts...)
+	return out, err
+}
+
+// DripsApprove: Schedule a drip run's posts.
+func (c *Client) DripsApprove(ctx context.Context, in DripsApproveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.approve", in, &out, opts...)
+	return out, err
+}
+
+// DripsDiscard: Discard a drip run.
+func (c *Client) DripsDiscard(ctx context.Context, in DripsDiscardInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.discard", in, &out, opts...)
+	return out, err
+}
+
+// DripsEditRun: Edit a drip run in review.
+func (c *Client) DripsEditRun(ctx context.Context, in DripsEditRunInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.editRun", in, &out, opts...)
+	return out, err
+}
+
+// DripsRemoveTemplate: Delete a drip template.
+func (c *Client) DripsRemoveTemplate(ctx context.Context, in DripsRemoveTemplateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.removeTemplate", in, &out, opts...)
+	return out, err
+}
+
+// DripsRuns: List drip runs.
+func (c *Client) DripsRuns(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.runs", nil, &out, opts...)
+	return out, err
+}
+
+// DripsSaveTemplate: Create or update a drip template.
+func (c *Client) DripsSaveTemplate(ctx context.Context, in DripsSaveTemplateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.saveTemplate", in, &out, opts...)
+	return out, err
+}
+
+// DripsShape: Preview the dates a drip template gives.
+func (c *Client) DripsShape(ctx context.Context, in DripsShapeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.shape", in, &out, opts...)
+	return out, err
+}
+
+// DripsStart: Start a drip from a page.
+func (c *Client) DripsStart(ctx context.Context, in DripsStartInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.start", in, &out, opts...)
+	return out, err
+}
+
+// DripsTemplates: List drip templates.
+func (c *Client) DripsTemplates(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "drips.templates", nil, &out, opts...)
 	return out, err
 }
 
@@ -2872,10 +7177,94 @@ func (c *Client) EmbedTenantsSetPlan(ctx context.Context, in EmbedTenantsSetPlan
 	return out, err
 }
 
+// EvergreenFills: List which channels fill empty slots from the pool.
+func (c *Client) EvergreenFills(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.fills", nil, &out, opts...)
+	return out, err
+}
+
+// EvergreenList: List the evergreen pool.
+func (c *Client) EvergreenList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.list", nil, &out, opts...)
+	return out, err
+}
+
+// EvergreenMark: Mark a post evergreen.
+func (c *Client) EvergreenMark(ctx context.Context, in EvergreenMarkInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.mark", in, &out, opts...)
+	return out, err
+}
+
+// EvergreenPropose: Suggest the evergreen post for a slot.
+func (c *Client) EvergreenPropose(ctx context.Context, in EvergreenProposeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.propose", in, &out, opts...)
+	return out, err
+}
+
+// EvergreenRecycle: Schedule a fresh copy of an evergreen post.
+func (c *Client) EvergreenRecycle(ctx context.Context, in EvergreenRecycleInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.recycle", in, &out, opts...)
+	return out, err
+}
+
+// EvergreenSetFill: Turn evergreen slot filling on or off for a channel.
+func (c *Client) EvergreenSetFill(ctx context.Context, in EvergreenSetFillInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.setFill", in, &out, opts...)
+	return out, err
+}
+
+// EvergreenUnmark: Take a post out of the evergreen pool.
+func (c *Client) EvergreenUnmark(ctx context.Context, in EvergreenUnmarkInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.unmark", in, &out, opts...)
+	return out, err
+}
+
+// EvergreenUpcoming: What will probably go out between two dates.
+func (c *Client) EvergreenUpcoming(ctx context.Context, in EvergreenUpcomingInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.upcoming", in, &out, opts...)
+	return out, err
+}
+
+// EvergreenUpdate: Change one evergreen post's limits.
+func (c *Client) EvergreenUpdate(ctx context.Context, in EvergreenUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "evergreen.update", in, &out, opts...)
+	return out, err
+}
+
 // FeedsArticles: List the articles a feed has listed.
 func (c *Client) FeedsArticles(ctx context.Context, in FeedsArticlesInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "feeds.articles", in, &out, opts...)
+	return out, err
+}
+
+// FeedsBacklog: Post a feed's newest items now.
+func (c *Client) FeedsBacklog(ctx context.Context, in FeedsBacklogInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "feeds.backlog", in, &out, opts...)
+	return out, err
+}
+
+// FeedsDiscover: Find the feeds a site announces.
+func (c *Client) FeedsDiscover(ctx context.Context, in FeedsDiscoverInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "feeds.discover", in, &out, opts...)
+	return out, err
+}
+
+// FeedsImportOpml: Create feeds from an OPML file.
+func (c *Client) FeedsImportOpml(ctx context.Context, in FeedsImportOpmlInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "feeds.importOpml", in, &out, opts...)
 	return out, err
 }
 
@@ -2900,10 +7289,24 @@ func (c *Client) FeedsRemove(ctx context.Context, in FeedsRemoveInput, opts ...C
 	return out, err
 }
 
+// FeedsRemoveArticles: Forget articles a feed listed.
+func (c *Client) FeedsRemoveArticles(ctx context.Context, in FeedsRemoveArticlesInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "feeds.removeArticles", in, &out, opts...)
+	return out, err
+}
+
 // FeedsSave: Create or update a feed that turns new items into posts.
 func (c *Client) FeedsSave(ctx context.Context, in FeedsSaveInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "feeds.save", in, &out, opts...)
+	return out, err
+}
+
+// FeedsScheduleArticles: Turn picked articles into posts or list items.
+func (c *Client) FeedsScheduleArticles(ctx context.Context, in FeedsScheduleArticlesInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "feeds.scheduleArticles", in, &out, opts...)
 	return out, err
 }
 
@@ -2914,6 +7317,69 @@ func (c *Client) FeedsSync(ctx context.Context, in FeedsSyncInput, opts ...CallO
 	return out, err
 }
 
+// FlagsGet: Get the feature flags on for this workspace.
+func (c *Client) FlagsGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "flags.get", nil, &out, opts...)
+	return out, err
+}
+
+// GaDisconnect: Disconnect Google Analytics.
+func (c *Client) GaDisconnect(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ga.disconnect", nil, &out, opts...)
+	return out, err
+}
+
+// GaProperties: List the Google Analytics properties the connected account can read.
+func (c *Client) GaProperties(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ga.properties", nil, &out, opts...)
+	return out, err
+}
+
+// GaSelect: Pick the Google Analytics property reports read.
+func (c *Client) GaSelect(ctx context.Context, in GaSelectInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ga.select", in, &out, opts...)
+	return out, err
+}
+
+// GaStatus: Whether Google Analytics is connected, and to which property.
+func (c *Client) GaStatus(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ga.status", nil, &out, opts...)
+	return out, err
+}
+
+// HandoffChannels: List Reminder channels and who is asked to post.
+func (c *Client) HandoffChannels(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "handoff.channels", nil, &out, opts...)
+	return out, err
+}
+
+// HandoffSetRecipients: Set who is asked to post for a Reminder channel.
+func (c *Client) HandoffSetRecipients(ctx context.Context, in HandoffSetRecipientsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "handoff.setRecipients", in, &out, opts...)
+	return out, err
+}
+
+// HandoffStatus: Where a post's Reminder hand-offs stand.
+func (c *Client) HandoffStatus(ctx context.Context, in HandoffStatusInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "handoff.status", in, &out, opts...)
+	return out, err
+}
+
+// HomeTeam: Count the workspace's members and open invitations.
+func (c *Client) HomeTeam(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "home.team", nil, &out, opts...)
+	return out, err
+}
+
 // IdeasCreate: Save an idea.
 func (c *Client) IdeasCreate(ctx context.Context, in *IdeasCreateInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2921,10 +7387,52 @@ func (c *Client) IdeasCreate(ctx context.Context, in *IdeasCreateInput, opts ...
 	return out, err
 }
 
+// IdeasGroupRemove: Delete an idea group.
+func (c *Client) IdeasGroupRemove(ctx context.Context, in IdeasGroupRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ideas.groupRemove", in, &out, opts...)
+	return out, err
+}
+
+// IdeasGroupSave: Create or rename an idea group.
+func (c *Client) IdeasGroupSave(ctx context.Context, in IdeasGroupSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ideas.groupSave", in, &out, opts...)
+	return out, err
+}
+
+// IdeasGroups: List idea groups.
+func (c *Client) IdeasGroups(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ideas.groups", nil, &out, opts...)
+	return out, err
+}
+
 // IdeasList: List the ideas library.
 func (c *Client) IdeasList(ctx context.Context, in *IdeasListInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "ideas.list", in, &out, opts...)
+	return out, err
+}
+
+// IdeasRemove: Delete an idea.
+func (c *Client) IdeasRemove(ctx context.Context, in IdeasRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ideas.remove", in, &out, opts...)
+	return out, err
+}
+
+// IdeasUpdate: Change an idea.
+func (c *Client) IdeasUpdate(ctx context.Context, in IdeasUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ideas.update", in, &out, opts...)
+	return out, err
+}
+
+// IdeasUse: Mark an idea used or unused.
+func (c *Client) IdeasUse(ctx context.Context, in IdeasUseInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ideas.use", in, &out, opts...)
 	return out, err
 }
 
@@ -2942,6 +7450,27 @@ func (c *Client) InboxAssign(ctx context.Context, in InboxAssignInput, opts ...C
 	return out, err
 }
 
+// InboxAssignMany: Assign many conversations.
+func (c *Client) InboxAssignMany(ctx context.Context, in InboxAssignManyInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.assignMany", in, &out, opts...)
+	return out, err
+}
+
+// InboxChannels: The channels the inbox reads.
+func (c *Client) InboxChannels(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.channels", nil, &out, opts...)
+	return out, err
+}
+
+// InboxIDsUnderPost: Ids of the conversations under one of our posts.
+func (c *Client) InboxIDsUnderPost(ctx context.Context, in InboxIDsUnderPostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.idsUnderPost", in, &out, opts...)
+	return out, err
+}
+
 // InboxLabelMany: Put a label on conversations, or take it off.
 func (c *Client) InboxLabelMany(ctx context.Context, in InboxLabelManyInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2953,6 +7482,27 @@ func (c *Client) InboxLabelMany(ctx context.Context, in InboxLabelManyInput, opt
 func (c *Client) InboxLabelsList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "inbox.labels.list", nil, &out, opts...)
+	return out, err
+}
+
+// InboxLabelsRemove: Delete a label.
+func (c *Client) InboxLabelsRemove(ctx context.Context, in InboxLabelsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.labels.remove", in, &out, opts...)
+	return out, err
+}
+
+// InboxLabelsSave: Create a label, or with `id` change one.
+func (c *Client) InboxLabelsSave(ctx context.Context, in InboxLabelsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.labels.save", in, &out, opts...)
+	return out, err
+}
+
+// InboxLabelsVolume: Conversations labelled since a date, per label.
+func (c *Client) InboxLabelsVolume(ctx context.Context, in InboxLabelsVolumeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.labels.volume", in, &out, opts...)
 	return out, err
 }
 
@@ -2970,6 +7520,27 @@ func (c *Client) InboxModerate(ctx context.Context, in InboxModerateInput, opts 
 	return out, err
 }
 
+// InboxNotesAdd: Add an internal note to a conversation.
+func (c *Client) InboxNotesAdd(ctx context.Context, in InboxNotesAddInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.notes.add", in, &out, opts...)
+	return out, err
+}
+
+// InboxNotesRemove: Delete an internal note.
+func (c *Client) InboxNotesRemove(ctx context.Context, in InboxNotesRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.notes.remove", in, &out, opts...)
+	return out, err
+}
+
+// InboxPosts: Our published posts that have conversations.
+func (c *Client) InboxPosts(ctx context.Context, in *InboxPostsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.posts", in, &out, opts...)
+	return out, err
+}
+
 // InboxReply: Reply to the person's latest message, as the channel: in public, as a private message, or as the answer to a review.
 func (c *Client) InboxReply(ctx context.Context, in InboxReplyInput, opts ...CallOption) (any, error) {
 	var out any
@@ -2984,10 +7555,52 @@ func (c *Client) InboxReviews(ctx context.Context, in *InboxReviewsInput, opts .
 	return out, err
 }
 
+// InboxSaveMany: Bookmark or unbookmark conversations.
+func (c *Client) InboxSaveMany(ctx context.Context, in InboxSaveManyInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.saveMany", in, &out, opts...)
+	return out, err
+}
+
+// InboxSavedRepliesFill: A saved reply filled for a conversation.
+func (c *Client) InboxSavedRepliesFill(ctx context.Context, in InboxSavedRepliesFillInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.savedReplies.fill", in, &out, opts...)
+	return out, err
+}
+
 // InboxSavedRepliesList: List the workspace's saved replies.
 func (c *Client) InboxSavedRepliesList(ctx context.Context, in *InboxSavedRepliesListInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "inbox.savedReplies.list", in, &out, opts...)
+	return out, err
+}
+
+// InboxSavedRepliesRemove: Delete a saved reply.
+func (c *Client) InboxSavedRepliesRemove(ctx context.Context, in InboxSavedRepliesRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.savedReplies.remove", in, &out, opts...)
+	return out, err
+}
+
+// InboxSavedRepliesSave: Create a saved reply, or with `id` change one.
+func (c *Client) InboxSavedRepliesSave(ctx context.Context, in InboxSavedRepliesSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.savedReplies.save", in, &out, opts...)
+	return out, err
+}
+
+// InboxSetCase: Open or change a conversation's case.
+func (c *Client) InboxSetCase(ctx context.Context, in InboxSetCaseInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.setCase", in, &out, opts...)
+	return out, err
+}
+
+// InboxSetRead: Mark conversations read or unread.
+func (c *Client) InboxSetRead(ctx context.Context, in InboxSetReadInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.setRead", in, &out, opts...)
 	return out, err
 }
 
@@ -2998,6 +7611,20 @@ func (c *Client) InboxSetState(ctx context.Context, in map[string]any, opts ...C
 	return out, err
 }
 
+// InboxSetStateMany: Mark many conversations done, open or snoozed.
+func (c *Client) InboxSetStateMany(ctx context.Context, in InboxSetStateManyInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.setStateMany", in, &out, opts...)
+	return out, err
+}
+
+// InboxSuggest: Draft a reply to a conversation with AI.
+func (c *Client) InboxSuggest(ctx context.Context, in InboxSuggestInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inbox.suggest", in, &out, opts...)
+	return out, err
+}
+
 // InboxThread: One conversation with its messages.
 func (c *Client) InboxThread(ctx context.Context, in InboxThreadInput, opts ...CallOption) (any, error) {
 	var out any
@@ -3005,10 +7632,150 @@ func (c *Client) InboxThread(ctx context.Context, in InboxThreadInput, opts ...C
 	return out, err
 }
 
+// InboxIntelAutoLog: What the AI answered or handed over on its own.
+func (c *Client) InboxIntelAutoLog(ctx context.Context, in *InboxIntelAutoLogInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.autoLog", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelBriefing: The inbox's last day in numbers.
+func (c *Client) InboxIntelBriefing(ctx context.Context, in *InboxIntelBriefingInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.briefing", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelEditDraft: Rework a typed reply with AI.
+func (c *Client) InboxIntelEditDraft(ctx context.Context, in InboxIntelEditDraftInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.editDraft", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelHoursList: Business hours, per channel.
+func (c *Client) InboxIntelHoursList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.hours.list", nil, &out, opts...)
+	return out, err
+}
+
+// InboxIntelHoursRemove: Remove a channel's business hours.
+func (c *Client) InboxIntelHoursRemove(ctx context.Context, in InboxIntelHoursRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.hours.remove", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelHoursSave: Set a channel's business hours.
+func (c *Client) InboxIntelHoursSave(ctx context.Context, in InboxIntelHoursSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.hours.save", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelInsights: What is known about a conversation.
+func (c *Client) InboxIntelInsights(ctx context.Context, in InboxIntelInsightsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.insights", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelRoutingList: Inbox routing rules, in order.
+func (c *Client) InboxIntelRoutingList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.routing.list", nil, &out, opts...)
+	return out, err
+}
+
+// InboxIntelRoutingSave: Replace the inbox routing rules.
+func (c *Client) InboxIntelRoutingSave(ctx context.Context, in InboxIntelRoutingSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.routing.save", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelSetSignal: Correct the reading of a message.
+func (c *Client) InboxIntelSetSignal(ctx context.Context, in InboxIntelSetSignalInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.setSignal", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelSettingsGet: The inbox's settings.
+func (c *Client) InboxIntelSettingsGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.settings.get", nil, &out, opts...)
+	return out, err
+}
+
+// InboxIntelSettingsSave: Change the inbox's settings.
+func (c *Client) InboxIntelSettingsSave(ctx context.Context, in InboxIntelSettingsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.settings.save", in, &out, opts...)
+	return out, err
+}
+
 // InboxIntelStats: Inbox numbers: volume, reply times, SLA breaches, sentiment, comment score.
 func (c *Client) InboxIntelStats(ctx context.Context, in InboxIntelStatsInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "inboxIntel.stats", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelStatsCsv: Inbox numbers as CSV.
+func (c *Client) InboxIntelStatsCsv(ctx context.Context, in InboxIntelStatsCsvInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.statsCsv", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelSuggest: Suggest a reply in the workspace's voice, from its knowledge base.
+func (c *Client) InboxIntelSuggest(ctx context.Context, in InboxIntelSuggestInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.suggest", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelSummary: Summarise a long conversation.
+func (c *Client) InboxIntelSummary(ctx context.Context, in InboxIntelSummaryInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.summary", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelTeamsList: Inbox teams and their members.
+func (c *Client) InboxIntelTeamsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.teams.list", nil, &out, opts...)
+	return out, err
+}
+
+// InboxIntelTeamsRemove: Delete an inbox team.
+func (c *Client) InboxIntelTeamsRemove(ctx context.Context, in InboxIntelTeamsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.teams.remove", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelTeamsSave: Create a team, or with `id` change one.
+func (c *Client) InboxIntelTeamsSave(ctx context.Context, in InboxIntelTeamsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.teams.save", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelThemes: Group a period's comments into topics.
+func (c *Client) InboxIntelThemes(ctx context.Context, in InboxIntelThemesInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.themes", in, &out, opts...)
+	return out, err
+}
+
+// InboxIntelTranslate: Translate one incoming message.
+func (c *Client) InboxIntelTranslate(ctx context.Context, in InboxIntelTranslateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "inboxIntel.translate", in, &out, opts...)
 	return out, err
 }
 
@@ -3026,10 +7793,94 @@ func (c *Client) InfoPostAnalytics(ctx context.Context, in InfoPostAnalyticsInpu
 	return out, err
 }
 
+// KnowledgeAddFaq: Add a question and answer.
+func (c *Client) KnowledgeAddFaq(ctx context.Context, in KnowledgeAddFaqInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.addFaq", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeAddFile: Add a TXT, MD or DOCX file.
+func (c *Client) KnowledgeAddFile(ctx context.Context, in KnowledgeAddFileInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.addFile", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeAddRule: Add a guidance or escalation rule.
+func (c *Client) KnowledgeAddRule(ctx context.Context, in KnowledgeAddRuleInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.addRule", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeAddSite: Add a web page, read now and every week.
+func (c *Client) KnowledgeAddSite(ctx context.Context, in KnowledgeAddSiteInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.addSite", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeAsk: Try the knowledge base on a question.
+func (c *Client) KnowledgeAsk(ctx context.Context, in KnowledgeAskInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.ask", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeGet: Get one knowledge entry with its text.
+func (c *Client) KnowledgeGet(ctx context.Context, in KnowledgeGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.get", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeList: List the AI knowledge base.
+func (c *Client) KnowledgeList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.list", nil, &out, opts...)
+	return out, err
+}
+
+// KnowledgeRefresh: Read a website entry again.
+func (c *Client) KnowledgeRefresh(ctx context.Context, in KnowledgeRefreshInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.refresh", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeRemove: Delete a knowledge entry.
+func (c *Client) KnowledgeRemove(ctx context.Context, in KnowledgeRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.remove", in, &out, opts...)
+	return out, err
+}
+
+// KnowledgeUpdate: Rewrite a question or rule.
+func (c *Client) KnowledgeUpdate(ctx context.Context, in KnowledgeUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "knowledge.update", in, &out, opts...)
+	return out, err
+}
+
 // LimitsChannel: What a channel's platform allows and how much is used.
 func (c *Client) LimitsChannel(ctx context.Context, in LimitsChannelInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "limits.channel", in, &out, opts...)
+	return out, err
+}
+
+// LinksAddDomain: Claim a custom short-link domain.
+func (c *Client) LinksAddDomain(ctx context.Context, in LinksAddDomainInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.addDomain", in, &out, opts...)
+	return out, err
+}
+
+// LinksConnectShortener: Connect a shortener account.
+func (c *Client) LinksConnectShortener(ctx context.Context, in LinksConnectShortenerInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.connectShortener", in, &out, opts...)
 	return out, err
 }
 
@@ -3054,10 +7905,283 @@ func (c *Client) LinksRemove(ctx context.Context, in LinksRemoveInput, opts ...C
 	return out, err
 }
 
+// LinksRemoveDomain: Remove a custom short-link domain or its claim.
+func (c *Client) LinksRemoveDomain(ctx context.Context, in LinksRemoveDomainInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.removeDomain", in, &out, opts...)
+	return out, err
+}
+
+// LinksRemoveShortener: Disconnect a shortener.
+func (c *Client) LinksRemoveShortener(ctx context.Context, in LinksRemoveShortenerInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.removeShortener", in, &out, opts...)
+	return out, err
+}
+
+// LinksSetChannelShortener: Choose the shortener one channel's links go through.
+func (c *Client) LinksSetChannelShortener(ctx context.Context, in LinksSetChannelShortenerInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.setChannelShortener", in, &out, opts...)
+	return out, err
+}
+
+// LinksSetChannelUtm: Set or clear one channel's UTM template.
+func (c *Client) LinksSetChannelUtm(ctx context.Context, in LinksSetChannelUtmInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.setChannelUtm", in, &out, opts...)
+	return out, err
+}
+
+// LinksSettings: Link settings: shortening, UTM templates, shorteners and custom domains.
+func (c *Client) LinksSettings(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.settings", nil, &out, opts...)
+	return out, err
+}
+
+// LinksShortenerDomains: List the branded domains a shortener token can use.
+func (c *Client) LinksShortenerDomains(ctx context.Context, in LinksShortenerDomainsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.shortenerDomains", in, &out, opts...)
+	return out, err
+}
+
+// LinksShorteners: List connected shorteners (Bitly, Rebrandly, Dub, Short.io).
+func (c *Client) LinksShorteners(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.shorteners", nil, &out, opts...)
+	return out, err
+}
+
 // LinksStats: Clicks per day and referrer, for one link or all of them.
 func (c *Client) LinksStats(ctx context.Context, in LinksStatsInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "links.stats", in, &out, opts...)
+	return out, err
+}
+
+// LinksUpdateSettings: Change the workspace's link settings.
+func (c *Client) LinksUpdateSettings(ctx context.Context, in *LinksUpdateSettingsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.updateSettings", in, &out, opts...)
+	return out, err
+}
+
+// LinksVerifyDomain: Verify a claimed domain by its DNS records.
+func (c *Client) LinksVerifyDomain(ctx context.Context, in LinksVerifyDomainInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "links.verifyDomain", in, &out, opts...)
+	return out, err
+}
+
+// ListeningActHit: Reply to, like or repost a hit.
+func (c *Client) ListeningActHit(ctx context.Context, in ListeningActHitInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.actHit", in, &out, opts...)
+	return out, err
+}
+
+// ListeningActPost: Reply to, like, repost or skip a watched post.
+func (c *Client) ListeningActPost(ctx context.Context, in ListeningActPostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.actPost", in, &out, opts...)
+	return out, err
+}
+
+// ListeningAddAccount: Add an account to a watch list.
+func (c *Client) ListeningAddAccount(ctx context.Context, in ListeningAddAccountInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.addAccount", in, &out, opts...)
+	return out, err
+}
+
+// ListeningDraftHit: Draft a reply to a hit.
+func (c *Client) ListeningDraftHit(ctx context.Context, in ListeningDraftHitInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.draftHit", in, &out, opts...)
+	return out, err
+}
+
+// ListeningDraftPost: Draft a reply to a watched post.
+func (c *Client) ListeningDraftPost(ctx context.Context, in ListeningDraftPostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.draftPost", in, &out, opts...)
+	return out, err
+}
+
+// ListeningFeed: The engagement feed.
+func (c *Client) ListeningFeed(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.feed", nil, &out, opts...)
+	return out, err
+}
+
+// ListeningHitToInbox: Move a hit to the inbox.
+func (c *Client) ListeningHitToInbox(ctx context.Context, in ListeningHitToInboxInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.hitToInbox", in, &out, opts...)
+	return out, err
+}
+
+// ListeningHits: List listening hits.
+func (c *Client) ListeningHits(ctx context.Context, in *ListeningHitsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.hits", in, &out, opts...)
+	return out, err
+}
+
+// ListeningLists: List watch lists.
+func (c *Client) ListeningLists(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.lists", nil, &out, opts...)
+	return out, err
+}
+
+// ListeningNetworks: List the networks listening can search.
+func (c *Client) ListeningNetworks(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.networks", nil, &out, opts...)
+	return out, err
+}
+
+// ListeningQueries: List saved listening searches.
+func (c *Client) ListeningQueries(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.queries", nil, &out, opts...)
+	return out, err
+}
+
+// ListeningRefreshFeed: Refresh the engagement feed.
+func (c *Client) ListeningRefreshFeed(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.refreshFeed", nil, &out, opts...)
+	return out, err
+}
+
+// ListeningRemoveAccount: Remove an account from its watch list.
+func (c *Client) ListeningRemoveAccount(ctx context.Context, in ListeningRemoveAccountInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.removeAccount", in, &out, opts...)
+	return out, err
+}
+
+// ListeningRemoveList: Delete a watch list.
+func (c *Client) ListeningRemoveList(ctx context.Context, in ListeningRemoveListInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.removeList", in, &out, opts...)
+	return out, err
+}
+
+// ListeningRemoveQuery: Delete a saved search.
+func (c *Client) ListeningRemoveQuery(ctx context.Context, in ListeningRemoveQueryInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.removeQuery", in, &out, opts...)
+	return out, err
+}
+
+// ListeningRunQuery: Run a saved search now.
+func (c *Client) ListeningRunQuery(ctx context.Context, in ListeningRunQueryInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.runQuery", in, &out, opts...)
+	return out, err
+}
+
+// ListeningSaveList: Create or update a watch list.
+func (c *Client) ListeningSaveList(ctx context.Context, in ListeningSaveListInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.saveList", in, &out, opts...)
+	return out, err
+}
+
+// ListeningSaveQuery: Create or update a saved listening search.
+func (c *Client) ListeningSaveQuery(ctx context.Context, in ListeningSaveQueryInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.saveQuery", in, &out, opts...)
+	return out, err
+}
+
+// ListeningSetAccount: Mark a watched account as key.
+func (c *Client) ListeningSetAccount(ctx context.Context, in ListeningSetAccountInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.setAccount", in, &out, opts...)
+	return out, err
+}
+
+// ListeningSetHitState: Set the state of hits.
+func (c *Client) ListeningSetHitState(ctx context.Context, in ListeningSetHitStateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.setHitState", in, &out, opts...)
+	return out, err
+}
+
+// ListeningVolume: Mention volume per day.
+func (c *Client) ListeningVolume(ctx context.Context, in *ListeningVolumeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "listening.volume", in, &out, opts...)
+	return out, err
+}
+
+// ListsAddItems: Add posts to a content list.
+func (c *Client) ListsAddItems(ctx context.Context, in ListsAddItemsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.addItems", in, &out, opts...)
+	return out, err
+}
+
+// ListsExportCsv: Export a content list as CSV.
+func (c *Client) ListsExportCsv(ctx context.Context, in ListsExportCsvInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.exportCsv", in, &out, opts...)
+	return out, err
+}
+
+// ListsItems: List a content list's items.
+func (c *Client) ListsItems(ctx context.Context, in ListsItemsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.items", in, &out, opts...)
+	return out, err
+}
+
+// ListsList: List content lists.
+func (c *Client) ListsList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.list", nil, &out, opts...)
+	return out, err
+}
+
+// ListsRemove: Delete a content list and its items.
+func (c *Client) ListsRemove(ctx context.Context, in ListsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.remove", in, &out, opts...)
+	return out, err
+}
+
+// ListsRemoveItem: Delete one item of a content list.
+func (c *Client) ListsRemoveItem(ctx context.Context, in ListsRemoveItemInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.removeItem", in, &out, opts...)
+	return out, err
+}
+
+// ListsReorder: Reorder a content list.
+func (c *Client) ListsReorder(ctx context.Context, in ListsReorderInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.reorder", in, &out, opts...)
+	return out, err
+}
+
+// ListsSave: Create or update a content list.
+func (c *Client) ListsSave(ctx context.Context, in ListsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.save", in, &out, opts...)
+	return out, err
+}
+
+// ListsUpdateItem: Change one item of a content list.
+func (c *Client) ListsUpdateItem(ctx context.Context, in ListsUpdateItemInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "lists.updateItem", in, &out, opts...)
 	return out, err
 }
 
@@ -3103,6 +8227,20 @@ func (c *Client) MediaUpdate(ctx context.Context, in MediaUpdateInput, opts ...C
 	return out, err
 }
 
+// MediaUsage: Storage used and allowed.
+func (c *Client) MediaUsage(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "media.usage", nil, &out, opts...)
+	return out, err
+}
+
+// MediaJobsActive: Files with work under way or failed.
+func (c *Client) MediaJobsActive(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "mediaJobs.active", nil, &out, opts...)
+	return out, err
+}
+
 // MediaJobsAdjust: Convert a file to fit a platform's media limits.
 func (c *Client) MediaJobsAdjust(ctx context.Context, in MediaJobsAdjustInput, opts ...CallOption) (any, error) {
 	var out any
@@ -3145,6 +8283,13 @@ func (c *Client) MediaJobsJob(ctx context.Context, in MediaJobsJobInput, opts ..
 	return out, err
 }
 
+// MediaJobsJobs: List the newest editing jobs.
+func (c *Client) MediaJobsJobs(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "mediaJobs.jobs", nil, &out, opts...)
+	return out, err
+}
+
 // MediaJobsSetThumbnail: Choose a video's preview picture.
 func (c *Client) MediaJobsSetThumbnail(ctx context.Context, in MediaJobsSetThumbnailInput, opts ...CallOption) (any, error) {
 	var out any
@@ -3173,10 +8318,24 @@ func (c *Client) MediaOrganiseFilesMove(ctx context.Context, in MediaOrganiseFil
 	return out, err
 }
 
+// MediaOrganiseFilesSetMeta: Star a file, or set its note, caption, credit, source or expiry.
+func (c *Client) MediaOrganiseFilesSetMeta(ctx context.Context, in MediaOrganiseFilesSetMetaInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "mediaOrganise.files.setMeta", in, &out, opts...)
+	return out, err
+}
+
 // MediaOrganiseFilesUsedBy: List what uses a media file.
 func (c *Client) MediaOrganiseFilesUsedBy(ctx context.Context, in MediaOrganiseFilesUsedByInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "mediaOrganise.files.usedBy", in, &out, opts...)
+	return out, err
+}
+
+// MediaOrganiseFoldersClone: Copy a folder to another client.
+func (c *Client) MediaOrganiseFoldersClone(ctx context.Context, in MediaOrganiseFoldersCloneInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "mediaOrganise.folders.clone", in, &out, opts...)
 	return out, err
 }
 
@@ -3236,6 +8395,34 @@ func (c *Client) MediaOrganiseLabelsSave(ctx context.Context, in MediaOrganiseLa
 	return out, err
 }
 
+// MediaSubmitCreate: Make an upload link for contributors.
+func (c *Client) MediaSubmitCreate(ctx context.Context, in *MediaSubmitCreateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "mediaSubmit.create", in, &out, opts...)
+	return out, err
+}
+
+// MediaSubmitList: List upload links for contributors.
+func (c *Client) MediaSubmitList(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "mediaSubmit.list", nil, &out, opts...)
+	return out, err
+}
+
+// MediaSubmitRevoke: Switch off an upload link.
+func (c *Client) MediaSubmitRevoke(ctx context.Context, in MediaSubmitRevokeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "mediaSubmit.revoke", in, &out, opts...)
+	return out, err
+}
+
+// MembersHandles: Short handles for members without a name.
+func (c *Client) MembersHandles(ctx context.Context, in MembersHandlesInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "members.handles", in, &out, opts...)
+	return out, err
+}
+
 // MembersList: List the workspace's members.
 func (c *Client) MembersList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
@@ -3264,10 +8451,45 @@ func (c *Client) NotificationsFeed(ctx context.Context, in *NotificationsFeedInp
 	return out, err
 }
 
+// NotificationsGet: Get the caller's email alerts.
+func (c *Client) NotificationsGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "notifications.get", nil, &out, opts...)
+	return out, err
+}
+
 // NotificationsMarkRead: Mark every notification as read.
 func (c *Client) NotificationsMarkRead(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "notifications.markRead", nil, &out, opts...)
+	return out, err
+}
+
+// NotificationsMatrix: Get the caller's notification matrix.
+func (c *Client) NotificationsMatrix(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "notifications.matrix", nil, &out, opts...)
+	return out, err
+}
+
+// NotificationsSetAlert: Switch one email alert for the caller.
+func (c *Client) NotificationsSetAlert(ctx context.Context, in NotificationsSetAlertInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "notifications.setAlert", in, &out, opts...)
+	return out, err
+}
+
+// NotificationsSetRoute: Set one row of the caller's notification matrix.
+func (c *Client) NotificationsSetRoute(ctx context.Context, in NotificationsSetRouteInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "notifications.setRoute", in, &out, opts...)
+	return out, err
+}
+
+// NotificationsUnread: Count the caller's unread notifications.
+func (c *Client) NotificationsUnread(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "notifications.unread", nil, &out, opts...)
 	return out, err
 }
 
@@ -3289,6 +8511,83 @@ func (c *Client) PausePause(ctx context.Context, in *PausePauseInput, opts ...Ca
 func (c *Client) PauseResume(ctx context.Context, in PauseResumeInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "pause.resume", in, &out, opts...)
+	return out, err
+}
+
+// PlanningCalendarAdd: Subscribe to an external calendar (iCal).
+func (c *Client) PlanningCalendarAdd(ctx context.Context, in PlanningCalendarAddInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.calendarAdd", in, &out, opts...)
+	return out, err
+}
+
+// PlanningCalendarRefresh: Fetch a calendar again now.
+func (c *Client) PlanningCalendarRefresh(ctx context.Context, in PlanningCalendarRefreshInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.calendarRefresh", in, &out, opts...)
+	return out, err
+}
+
+// PlanningCalendarRemove: Unsubscribe from a calendar.
+func (c *Client) PlanningCalendarRemove(ctx context.Context, in PlanningCalendarRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.calendarRemove", in, &out, opts...)
+	return out, err
+}
+
+// PlanningCalendarUpdate: Rename, recolour or hide a calendar.
+func (c *Client) PlanningCalendarUpdate(ctx context.Context, in PlanningCalendarUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.calendarUpdate", in, &out, opts...)
+	return out, err
+}
+
+// PlanningCalendars: List subscribed external calendars.
+func (c *Client) PlanningCalendars(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.calendars", nil, &out, opts...)
+	return out, err
+}
+
+// PlanningEvents: Calendar events besides posts.
+func (c *Client) PlanningEvents(ctx context.Context, in PlanningEventsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.events", in, &out, opts...)
+	return out, err
+}
+
+// PlanningHolidays: Holiday countries shown on the calendar.
+func (c *Client) PlanningHolidays(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.holidays", nil, &out, opts...)
+	return out, err
+}
+
+// PlanningHolidaysSet: Choose holiday countries.
+func (c *Client) PlanningHolidaysSet(ctx context.Context, in PlanningHolidaysSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.holidaysSet", in, &out, opts...)
+	return out, err
+}
+
+// PlanningMediaUsed: Which media files posts already use.
+func (c *Client) PlanningMediaUsed(ctx context.Context, in PlanningMediaUsedInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.mediaUsed", in, &out, opts...)
+	return out, err
+}
+
+// PlanningNoteRemove: Delete a calendar note.
+func (c *Client) PlanningNoteRemove(ctx context.Context, in PlanningNoteRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.noteRemove", in, &out, opts...)
+	return out, err
+}
+
+// PlanningNoteSave: Create or update a calendar note.
+func (c *Client) PlanningNoteSave(ctx context.Context, in PlanningNoteSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "planning.noteSave", in, &out, opts...)
 	return out, err
 }
 
@@ -3348,10 +8647,38 @@ func (c *Client) PostNotesSave(ctx context.Context, in PostNotesSaveInput, opts 
 	return out, err
 }
 
+// PostRepostRepost: Post a published Instagram reel again with a new cover.
+func (c *Client) PostRepostRepost(ctx context.Context, in PostRepostRepostInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "postRepost.repost", in, &out, opts...)
+	return out, err
+}
+
 // PostRulesGet: Get the workspace's post rules and custom fields.
 func (c *Client) PostRulesGet(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "postRules.get", nil, &out, opts...)
+	return out, err
+}
+
+// PostRulesRemoveField: Delete a custom post field.
+func (c *Client) PostRulesRemoveField(ctx context.Context, in PostRulesRemoveFieldInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "postRules.removeField", in, &out, opts...)
+	return out, err
+}
+
+// PostRulesSave: Set the workspace's post rules.
+func (c *Client) PostRulesSave(ctx context.Context, in PostRulesSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "postRules.save", in, &out, opts...)
+	return out, err
+}
+
+// PostRulesSaveField: Create or update a custom post field.
+func (c *Client) PostRulesSaveField(ctx context.Context, in PostRulesSaveFieldInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "postRules.saveField", in, &out, opts...)
 	return out, err
 }
 
@@ -3373,6 +8700,20 @@ func (c *Client) PostStatsGet(ctx context.Context, in PostStatsGetInput, opts ..
 func (c *Client) PostTagsAdd(ctx context.Context, in PostTagsAddInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "postTags.add", in, &out, opts...)
+	return out, err
+}
+
+// PostTagsRemove: Take a tag off many posts, whatever their status.
+func (c *Client) PostTagsRemove(ctx context.Context, in PostTagsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "postTags.remove", in, &out, opts...)
+	return out, err
+}
+
+// PostsAttempts: The publish attempts of one channel of a post.
+func (c *Client) PostsAttempts(ctx context.Context, in PostsAttemptsInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "posts.attempts", in, &out, opts...)
 	return out, err
 }
 
@@ -3425,6 +8766,13 @@ func (c *Client) PostsPatch(ctx context.Context, in PostsPatchInput, opts ...Cal
 	return out, err
 }
 
+// PostsPreview: How each channel will show a post.
+func (c *Client) PostsPreview(ctx context.Context, in PostsPreviewInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "posts.preview", in, &out, opts...)
+	return out, err
+}
+
 // PostsRemove: Move a post to the trash, or remove it from some of its channels.
 func (c *Client) PostsRemove(ctx context.Context, in PostsRemoveInput, opts ...CallOption) (any, error) {
 	var out any
@@ -3464,6 +8812,34 @@ func (c *Client) PostsSetRemote(ctx context.Context, in PostsSetRemoteInput, opt
 func (c *Client) PostsValidate(ctx context.Context, in PostsValidateInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "posts.validate", in, &out, opts...)
+	return out, err
+}
+
+// PreferencesGet: Get the caller's own display and quiet-hour choices.
+func (c *Client) PreferencesGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "preferences.get", nil, &out, opts...)
+	return out, err
+}
+
+// PreferencesSet: Set the caller's own timezone and clock.
+func (c *Client) PreferencesSet(ctx context.Context, in PreferencesSetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "preferences.set", in, &out, opts...)
+	return out, err
+}
+
+// PreferencesSetLanguage: Set the caller's interface language.
+func (c *Client) PreferencesSetLanguage(ctx context.Context, in PreferencesSetLanguageInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "preferences.setLanguage", in, &out, opts...)
+	return out, err
+}
+
+// PreferencesSetNotify: Set the caller's quiet hours and mail switch.
+func (c *Client) PreferencesSetNotify(ctx context.Context, in PreferencesSetNotifyInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "preferences.setNotify", in, &out, opts...)
 	return out, err
 }
 
@@ -3544,6 +8920,13 @@ func (c *Client) QueueStatus(ctx context.Context, in *QueueStatusInput, opts ...
 	return out, err
 }
 
+// QueueZones: Time zones of the channels' queues.
+func (c *Client) QueueZones(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "queue.zones", nil, &out, opts...)
+	return out, err
+}
+
 // RecurringCreate: Start a recurring series.
 func (c *Client) RecurringCreate(ctx context.Context, in RecurringCreateInput, opts ...CallOption) (any, error) {
 	var out any
@@ -3555,6 +8938,13 @@ func (c *Client) RecurringCreate(ctx context.Context, in RecurringCreateInput, o
 func (c *Client) RecurringList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "recurring.list", nil, &out, opts...)
+	return out, err
+}
+
+// RecurringNext: Preview the next occurrences of each series.
+func (c *Client) RecurringNext(ctx context.Context, in *RecurringNextInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "recurring.next", in, &out, opts...)
 	return out, err
 }
 
@@ -3572,6 +8962,41 @@ func (c *Client) RecurringUpdate(ctx context.Context, in RecurringUpdateInput, o
 	return out, err
 }
 
+// ReportsBlocksOf: Get a report's layout as blocks.
+func (c *Client) ReportsBlocksOf(ctx context.Context, in ReportsBlocksOfInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.blocksOf", in, &out, opts...)
+	return out, err
+}
+
+// ReportsFileMake: Make a PPTX or XLSX of a run.
+func (c *Client) ReportsFileMake(ctx context.Context, in ReportsFileMakeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.fileMake", in, &out, opts...)
+	return out, err
+}
+
+// ReportsFileRemove: Delete a generated report file.
+func (c *Client) ReportsFileRemove(ctx context.Context, in ReportsFileRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.fileRemove", in, &out, opts...)
+	return out, err
+}
+
+// ReportsFiles: List generated report files.
+func (c *Client) ReportsFiles(ctx context.Context, in *ReportsFilesInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.files", in, &out, opts...)
+	return out, err
+}
+
+// ReportsFromPrompt: Draft a report layout from a sentence.
+func (c *Client) ReportsFromPrompt(ctx context.Context, in ReportsFromPromptInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.fromPrompt", in, &out, opts...)
+	return out, err
+}
+
 // ReportsGenerate: Generate a report now.
 func (c *Client) ReportsGenerate(ctx context.Context, in ReportsGenerateInput, opts ...CallOption) (any, error) {
 	var out any
@@ -3586,10 +9011,87 @@ func (c *Client) ReportsList(ctx context.Context, opts ...CallOption) (any, erro
 	return out, err
 }
 
+// ReportsRemove: Delete a report.
+func (c *Client) ReportsRemove(ctx context.Context, in ReportsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.remove", in, &out, opts...)
+	return out, err
+}
+
+// ReportsRevoke: Withdraw a run's public link.
+func (c *Client) ReportsRevoke(ctx context.Context, in ReportsRevokeInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.revoke", in, &out, opts...)
+	return out, err
+}
+
 // ReportsRuns: List generated reports, newest first.
 func (c *Client) ReportsRuns(ctx context.Context, in *ReportsRunsInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "reports.runs", in, &out, opts...)
+	return out, err
+}
+
+// ReportsSave: Create or update a report.
+func (c *Client) ReportsSave(ctx context.Context, in ReportsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.save", in, &out, opts...)
+	return out, err
+}
+
+// ReportsShare: Make a public link to a run.
+func (c *Client) ReportsShare(ctx context.Context, in ReportsShareInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.share", in, &out, opts...)
+	return out, err
+}
+
+// ReportsSummarise: Draft the takeaways of a report.
+func (c *Client) ReportsSummarise(ctx context.Context, in ReportsSummariseInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.summarise", in, &out, opts...)
+	return out, err
+}
+
+// ReportsTemplateRemove: Delete a saved template.
+func (c *Client) ReportsTemplateRemove(ctx context.Context, in ReportsTemplateRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.templateRemove", in, &out, opts...)
+	return out, err
+}
+
+// ReportsTemplateSave: Save a layout as a template.
+func (c *Client) ReportsTemplateSave(ctx context.Context, in ReportsTemplateSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.templateSave", in, &out, opts...)
+	return out, err
+}
+
+// ReportsTemplates: List report templates.
+func (c *Client) ReportsTemplates(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.templates", nil, &out, opts...)
+	return out, err
+}
+
+// ReportsTestSend: Mail the report to yourself.
+func (c *Client) ReportsTestSend(ctx context.Context, in ReportsTestSendInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "reports.testSend", in, &out, opts...)
+	return out, err
+}
+
+// ResearchHeadline: Check how a headline shows in search results.
+func (c *Client) ResearchHeadline(ctx context.Context, in ResearchHeadlineInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "research.headline", in, &out, opts...)
+	return out, err
+}
+
+// ResearchTopic: Research a topic's keywords, questions and hashtags.
+func (c *Client) ResearchTopic(ctx context.Context, in ResearchTopicInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "research.topic", in, &out, opts...)
 	return out, err
 }
 
@@ -3625,6 +9127,20 @@ func (c *Client) SetTemplatesList(ctx context.Context, opts ...CallOption) (any,
 func (c *Client) SetTemplatesSave(ctx context.Context, in SetTemplatesSaveInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "setTemplates.save", in, &out, opts...)
+	return out, err
+}
+
+// SettingsGet: Get the workspace's scheduling settings.
+func (c *Client) SettingsGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "settings.get", nil, &out, opts...)
+	return out, err
+}
+
+// SettingsUpdate: Change the workspace's scheduling settings.
+func (c *Client) SettingsUpdate(ctx context.Context, in *SettingsUpdateInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "settings.update", in, &out, opts...)
 	return out, err
 }
 
@@ -3698,6 +9214,27 @@ func (c *Client) SnippetsSave(ctx context.Context, in SnippetsSaveInput, opts ..
 	return out, err
 }
 
+// StockAttach: Import a stock result into the library.
+func (c *Client) StockAttach(ctx context.Context, in StockAttachInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "stock.attach", in, &out, opts...)
+	return out, err
+}
+
+// StockSearch: Search stock media.
+func (c *Client) StockSearch(ctx context.Context, in StockSearchInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "stock.search", in, &out, opts...)
+	return out, err
+}
+
+// StockSources: List stock media sources.
+func (c *Client) StockSources(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "stock.sources", nil, &out, opts...)
+	return out, err
+}
+
 // TagsList: List tags.
 func (c *Client) TagsList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
@@ -3754,10 +9291,59 @@ func (c *Client) TasksUpdate(ctx context.Context, in TasksUpdateInput, opts ...C
 	return out, err
 }
 
+// TasksWaiting: What is waiting for the caller.
+func (c *Client) TasksWaiting(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "tasks.waiting", nil, &out, opts...)
+	return out, err
+}
+
+// UgcFind: Find public Instagram posts to reuse.
+func (c *Client) UgcFind(ctx context.Context, in UgcFindInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ugc.find", in, &out, opts...)
+	return out, err
+}
+
+// UgcSave: Save a public post's media to the library.
+func (c *Client) UgcSave(ctx context.Context, in UgcSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "ugc.save", in, &out, opts...)
+	return out, err
+}
+
+// UsageCredits: The workspace's X credits balance and what one X post costs.
+func (c *Client) UsageCredits(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "usage.credits", nil, &out, opts...)
+	return out, err
+}
+
 // UsageGet: The workspace's plan and what it has used of each limit.
 func (c *Client) UsageGet(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "usage.get", nil, &out, opts...)
+	return out, err
+}
+
+// ViewsList: List saved views.
+func (c *Client) ViewsList(ctx context.Context, in ViewsListInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "views.list", in, &out, opts...)
+	return out, err
+}
+
+// ViewsRemove: Delete a saved view.
+func (c *Client) ViewsRemove(ctx context.Context, in ViewsRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "views.remove", in, &out, opts...)
+	return out, err
+}
+
+// ViewsSave: Create or update a saved view.
+func (c *Client) ViewsSave(ctx context.Context, in ViewsSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "views.save", in, &out, opts...)
 	return out, err
 }
 
@@ -3768,10 +9354,31 @@ func (c *Client) WatermarksApply(ctx context.Context, in WatermarksApplyInput, o
 	return out, err
 }
 
+// WatermarksAssign: Set which watermark a channel stamps automatically.
+func (c *Client) WatermarksAssign(ctx context.Context, in WatermarksAssignInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "watermarks.assign", in, &out, opts...)
+	return out, err
+}
+
 // WatermarksList: List the saved watermarks.
 func (c *Client) WatermarksList(ctx context.Context, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "watermarks.list", nil, &out, opts...)
+	return out, err
+}
+
+// WatermarksRemove: Delete a watermark.
+func (c *Client) WatermarksRemove(ctx context.Context, in WatermarksRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "watermarks.remove", in, &out, opts...)
+	return out, err
+}
+
+// WatermarksSave: Create or update a watermark.
+func (c *Client) WatermarksSave(ctx context.Context, in WatermarksSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "watermarks.save", in, &out, opts...)
 	return out, err
 }
 
@@ -3835,5 +9442,19 @@ func (c *Client) WebhooksTest(ctx context.Context, in WebhooksTestInput, opts ..
 func (c *Client) WebhooksUpdate(ctx context.Context, in WebhooksUpdateInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "webhooks.update", in, &out, opts...)
+	return out, err
+}
+
+// WorkspaceDeletionGet: Whether the workspace is scheduled for deletion.
+func (c *Client) WorkspaceDeletionGet(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "workspaceDeletion.get", nil, &out, opts...)
+	return out, err
+}
+
+// XCreditsStatus: X credits: balance, prices and the latest entries.
+func (c *Client) XCreditsStatus(ctx context.Context, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "xCredits.status", nil, &out, opts...)
 	return out, err
 }

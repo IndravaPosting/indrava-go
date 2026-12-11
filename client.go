@@ -24,7 +24,7 @@ import (
 const DefaultBaseURL = "https://api.indrava.net"
 
 // Version is the version of this module.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 type operation struct {
 	method, path string
@@ -204,7 +204,8 @@ func (c *Client) Call(ctx context.Context, id string, in any, out any, opts ...C
 	for _, o := range opts {
 		o(h)
 	}
-	return c.send(ctx, method, c.baseURL+"/api/v1"+path, h, body, out)
+	_, err = c.send(ctx, method, c.baseURL+"/api/v1"+path, h, body, out)
+	return err
 }
 
 func (c *Client) token() (string, error) {
@@ -217,12 +218,13 @@ func (c *Client) token() (string, error) {
 	return c.apiKey, nil
 }
 
-func (c *Client) send(ctx context.Context, method, target string, h http.Header, body []byte, out any) error {
+// send answers the response headers too (X-Next-Cursor).
+func (c *Client) send(ctx context.Context, method, target string, h http.Header, body []byte, out any) (http.Header, error) {
 	for attempt := 0; ; attempt++ {
-		err := c.sendOnce(ctx, method, target, h, body, out)
+		hdr, err := c.sendOnce(ctx, method, target, h, body, out)
 		var apiErr *Error
 		if !errors.As(err, &apiErr) || apiErr.Status != http.StatusTooManyRequests || attempt >= c.maxRetries {
-			return err
+			return hdr, err
 		}
 		wait := apiErr.RetryAfter
 		if wait == 0 {
@@ -230,19 +232,19 @@ func (c *Client) send(ctx context.Context, method, target string, h http.Header,
 		}
 		// a 429 was not processed, so repeating even a POST is safe
 		if err := c.sleep(ctx, min(wait, time.Minute)); err != nil {
-			return err
+			return nil, err
 		}
 	}
 }
 
-func (c *Client) sendOnce(ctx context.Context, method, target string, h http.Header, body []byte, out any) error {
+func (c *Client) sendOnce(ctx context.Context, method, target string, h http.Header, body []byte, out any) (http.Header, error) {
 	tok, err := c.token()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(body))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "indrava-go/"+Version)
@@ -252,12 +254,12 @@ func (c *Client) sendOnce(ctx context.Context, method, target string, h http.Hea
 	req.Header.Set("Authorization", "Bearer "+tok)
 	res, err := c.http.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer res.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(res.Body, 64<<20))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if res.StatusCode >= 400 {
 		e := &Error{Status: res.StatusCode, Body: raw}
@@ -274,10 +276,10 @@ func (c *Client) sendOnce(ctx context.Context, method, target string, h http.Hea
 		if s, err := strconv.ParseFloat(res.Header.Get("Retry-After"), 64); err == nil && res.StatusCode == 429 {
 			e.RetryAfter = time.Duration(s * float64(time.Second))
 		}
-		return e
+		return res.Header, e
 	}
 	if out == nil || len(raw) == 0 {
-		return nil
+		return res.Header, nil
 	}
 	if err := json.Unmarshal(raw, out); err != nil {
 		switch o := out.(type) {
@@ -286,10 +288,10 @@ func (c *Client) sendOnce(ctx context.Context, method, target string, h http.Hea
 		case *any:
 			*o = string(raw) // exports answer CSV or Markdown
 		default:
-			return fmt.Errorf("indrava: decoding the answer: %w", err)
+			return res.Header, fmt.Errorf("indrava: decoding the answer: %w", err)
 		}
 	}
-	return nil
+	return res.Header, nil
 }
 
 // Pages yields every item of a list that pages with `cursor` (posts.list, media.list), page after page.
@@ -305,7 +307,12 @@ func (c *Client) Pages(ctx context.Context, id string, in map[string]any) iter.S
 		}
 		for {
 			var page []map[string]any
-			if err := c.Call(ctx, id, q, &page); err != nil {
+			method, path, body, err := buildRequest(id, q)
+			var hdr http.Header
+			if err == nil {
+				hdr, err = c.send(ctx, method, c.baseURL+"/api/v1"+path, http.Header{}, body, &page)
+			}
+			if err != nil {
 				yield(nil, err)
 				return
 			}
@@ -313,6 +320,11 @@ func (c *Client) Pages(ctx context.Context, id string, in map[string]any) iter.S
 				if !yield(item, nil) {
 					return
 				}
+			}
+			// the server says where the next page starts; an older one only fills the page
+			if next := hdr.Get("X-Next-Cursor"); next != "" {
+				q["cursor"] = next
+				continue
 			}
 			if len(page) < limit {
 				return
@@ -350,5 +362,6 @@ func (c *Client) Upload(ctx context.Context, name string, content io.Reader, con
 	}
 	h := http.Header{"Content-Type": []string{w.FormDataContentType()}}
 	var out map[string]any
-	return out, c.send(ctx, http.MethodPost, target, h, buf.Bytes(), &out)
+	_, err = c.send(ctx, http.MethodPost, target, h, buf.Bytes(), &out)
+	return out, err
 }

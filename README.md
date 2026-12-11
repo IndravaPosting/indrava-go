@@ -5,7 +5,7 @@
 
 The Go client for the [Indrava](https://indrava.net) API: schedule and publish social media posts,
 manage channels, media, approvals, the inbox and analytics. One method per API operation (all
-270), typed input structs, retries on 429, standard library only. Go 1.23 or newer.
+686), typed input structs, retries on 429, standard library only. Go 1.23 or newer.
 
 ## Install
 
@@ -59,9 +59,15 @@ request, for OAuth tokens that rotate. Without the `posts:publish` scope a key o
 - For your own types use `client.Call(ctx, "posts.get", map[string]any{"id": id}, &post)`.
 - Errors are `*indrava.Error` with `Status`, `Code`, `Message`, `Data`, `Body` and, on a 429,
   `RetryAfter` (`errors.As`). A 429 is retried twice by default (`WithMaxRetries`), waiting for `Retry-After`.
-- `client.Pages(ctx, "posts.list", ...)` is an iterator over every item, following the cursor.
+- `client.Pages(ctx, "posts.list", ...)` is an iterator over every item, following the cursor (the `X-Next-Cursor` header).
 - `client.Upload(ctx, "photo.jpg", reader, "image/jpeg", "")` adds a file to the media library; pass
   the answer's `id` in a part's `mediaIds`.
+- `client.UploadFile(ctx, name, file, size, indrava.UploadOptions{})` sends a file of any size through
+  the resumable upload (`Resume`, `OnProgress`); `client.ImportURL` adds one from a public address and
+  `client.WaitForMedia` waits until the library has it.
+- `client.WaitUntilSettled(ctx, postID, indrava.WaitOptions{})` polls a post until it is published,
+  failed, `partial`, or a draft again after its `mediaAsync` files failed.
+- A 403 `INSUFFICIENT_SCOPE` names the missing scope in `Data["required"]`.
 - Another host: `WithBaseURL("https://api.example.com")` (origin, without `/api/v1`) or `INDRAVA_BASE_URL`.
 - Webhooks: `indrava.VerifyWebhook(secret, rawBody, r.Header)`.
 
