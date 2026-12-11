@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -196,4 +197,93 @@ func (c *Client) WaitUntilSettled(ctx context.Context, postID string, o WaitOpti
 		}
 		return nil, nil
 	})
+}
+
+// NamedChannel is what MatchChannels reads of a channel.
+type NamedChannel struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Provider string `json:"provider"`
+	Handle   string `json:"handle"`
+}
+
+// NamedSet is what MatchChannels reads of a channel set.
+type NamedSet struct {
+	Name       string   `json:"name"`
+	ChannelIDs []string `json:"channelIds"`
+}
+
+func sameName(a, b string) bool {
+	return a != "" && strings.EqualFold(strings.TrimPrefix(a, "@"), strings.TrimPrefix(b, "@"))
+}
+
+// MatchChannels answers the channel ids for one word as the CLI's --channel takes it: an id,
+// "all", a channel set's name (all its channels), or one channel by platform ("instagram"),
+// "@handle" or name. A word that matches several channels (or none) is an error listing them.
+func MatchChannels(word string, channels []NamedChannel, sets []NamedSet) ([]string, error) {
+	ids := make([]string, len(channels))
+	for i, c := range channels {
+		ids[i] = c.ID
+	}
+	if word == "all" {
+		return ids, nil
+	}
+	if slices.Contains(ids, word) {
+		return []string{word}, nil
+	}
+	for _, s := range sets {
+		if sameName(s.Name, word) {
+			return s.ChannelIDs, nil
+		}
+	}
+	pick := func(ok func(NamedChannel) bool) (out []NamedChannel) {
+		for _, c := range channels {
+			if ok(c) {
+				out = append(out, c)
+			}
+		}
+		return out
+	}
+	var found []NamedChannel
+	if strings.HasPrefix(word, "@") {
+		found = pick(func(c NamedChannel) bool { return sameName(c.Handle, word) })
+	} else if found = pick(func(c NamedChannel) bool { return c.Provider == word }); len(found) == 0 {
+		found = pick(func(c NamedChannel) bool { return sameName(c.Name, word) || sameName(c.Handle, word) })
+	}
+	switch len(found) {
+	case 1:
+		return []string{found[0].ID}, nil
+	case 0:
+		return nil, fmt.Errorf("No channel matches %q", word)
+	}
+	listed := make([]string, len(found))
+	for i, c := range found {
+		listed[i] = fmt.Sprintf("%s (%s %s)", c.ID, c.Provider, c.Name)
+	}
+	return nil, fmt.Errorf("%q matches %d channels: %s", word, len(found), strings.Join(listed, ", "))
+}
+
+// ResolveChannels answers the channel ids for words as MatchChannels takes them, without duplicates.
+func (c *Client) ResolveChannels(ctx context.Context, words []string) ([]string, error) {
+	var channels []NamedChannel
+	if err := c.Call(ctx, "channels.list", map[string]any{"status": "active"}, &channels); err != nil {
+		return nil, err
+	}
+	var sets []NamedSet
+	if c.Call(ctx, "channelSets.list", nil, &sets) != nil {
+		sets = nil
+	}
+	var out []string
+	for _, w := range words {
+		ids, err := MatchChannels(w, channels, sets)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range ids {
+			if !slices.Contains(out, id) {
+				out = append(out, id)
+			}
+		}
+	}
+	return out, nil
 }

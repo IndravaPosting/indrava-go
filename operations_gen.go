@@ -252,6 +252,9 @@ var operations = map[string]operation{
 	"channelSets.list":                     {"GET", "/sets", nil},
 	"channelSets.remove":                   {"DELETE", "/sets/{id}", nil},
 	"channelSets.save":                     {"POST", "/sets", nil},
+	"channelTemplates.get":                 {"GET", "/channels/{channelId}/template", nil},
+	"channelTemplates.remove":              {"DELETE", "/channels/{channelId}/template", nil},
+	"channelTemplates.save":                {"PUT", "/channels/{channelId}/template", nil},
 	"channels.connect":                     {"POST", "/channels/connect", nil},
 	"channels.disable":                     {"POST", "/channels/{id}/disable", nil},
 	"channels.enable":                      {"POST", "/channels/{id}/enable", nil},
@@ -466,6 +469,8 @@ var operations = map[string]operation{
 	"knowledge.remove":                     {"DELETE", "/settings/knowledge/{id}", nil},
 	"knowledge.update":                     {"PATCH", "/settings/knowledge/{id}", nil},
 	"limits.channel":                       {"GET", "/channels/{id}/limits", nil},
+	"linkDns.cloudflare":                   {"POST", "/links/domains/{host}/dns/cloudflare", nil},
+	"linkDns.domainConnect":                {"GET", "/links/domains/{host}/dns/domain-connect", nil},
 	"links.addDomain":                      {"POST", "/links/domains", nil},
 	"links.connectShortener":               {"POST", "/links/shorteners", nil},
 	"links.create":                         {"POST", "/links", nil},
@@ -2194,6 +2199,25 @@ type ChannelSetsSaveInput struct {
 	Name       string   `json:"name"`
 }
 
+// ChannelTemplatesGetInput is the input of channelTemplates.get: path, query and body fields in one struct.
+type ChannelTemplatesGetInput struct {
+	ChannelID string `json:"channelId"`
+}
+
+// ChannelTemplatesRemoveInput is the input of channelTemplates.remove: path, query and body fields in one struct.
+type ChannelTemplatesRemoveInput struct {
+	ChannelID string `json:"channelId"`
+}
+
+// ChannelTemplatesSaveInput is the input of channelTemplates.save: path, query and body fields in one struct.
+type ChannelTemplatesSaveInput struct {
+	ChannelID    string         `json:"channelId"`
+	FirstComment *string        `json:"firstComment,omitempty"`
+	Settings     map[string]any `json:"settings,omitempty"`
+	Text         *string        `json:"text,omitempty"`
+	Title        *string        `json:"title,omitempty"`
+}
+
 // ChannelsConnectInput is the input of channels.connect: path, query and body fields in one struct.
 type ChannelsConnectInput struct {
 	Credentials map[string]any `json:"credentials"`
@@ -3348,6 +3372,17 @@ type LimitsChannelInput struct {
 	ID string `json:"id"`
 }
 
+// LinkDnsCloudflareInput is the input of linkDns.cloudflare: path, query and body fields in one struct.
+type LinkDnsCloudflareInput struct {
+	Host     string `json:"host"`
+	APIToken string `json:"apiToken"`
+}
+
+// LinkDnsDomainConnectInput is the input of linkDns.domainConnect: path, query and body fields in one struct.
+type LinkDnsDomainConnectInput struct {
+	Host string `json:"host"`
+}
+
 // LinksAddDomainInput is the input of links.addDomain: path, query and body fields in one struct.
 type LinksAddDomainInput struct {
 	Host       string  `json:"host"`
@@ -4141,6 +4176,7 @@ type PostsSaveInput struct {
 	ChannelIDs     any              `json:"channelIds,omitempty"`
 	ChannelSetID   *string          `json:"channelSetId,omitempty"`
 	ClientID       *string          `json:"clientId,omitempty"`
+	Copy           map[string]any   `json:"copy,omitempty"`
 	Cover          any              `json:"cover,omitempty"`
 	DryRun         *bool            `json:"dryRun,omitempty"`
 	ID             *string          `json:"id,omitempty"`
@@ -4170,6 +4206,7 @@ type PostsValidateInput struct {
 	ChannelIDs   any              `json:"channelIds,omitempty"`
 	ChannelSetID *string          `json:"channelSetId,omitempty"`
 	ClientID     *string          `json:"clientId,omitempty"`
+	Copy         map[string]any   `json:"copy,omitempty"`
 	Cover        any              `json:"cover,omitempty"`
 	ID           *string          `json:"id,omitempty"`
 	Parts        []map[string]any `json:"parts"`
@@ -6412,6 +6449,27 @@ func (c *Client) ChannelSetsSave(ctx context.Context, in ChannelSetsSaveInput, o
 	return out, err
 }
 
+// ChannelTemplatesGet: Get a channel's post template.
+func (c *Client) ChannelTemplatesGet(ctx context.Context, in ChannelTemplatesGetInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelTemplates.get", in, &out, opts...)
+	return out, err
+}
+
+// ChannelTemplatesRemove: Remove a channel's post template.
+func (c *Client) ChannelTemplatesRemove(ctx context.Context, in ChannelTemplatesRemoveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelTemplates.remove", in, &out, opts...)
+	return out, err
+}
+
+// ChannelTemplatesSave: Set a channel's post template.
+func (c *Client) ChannelTemplatesSave(ctx context.Context, in ChannelTemplatesSaveInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "channelTemplates.save", in, &out, opts...)
+	return out, err
+}
+
 // ChannelsConnect: Connect a channel with credential fields.
 func (c *Client) ChannelsConnect(ctx context.Context, in ChannelsConnectInput, opts ...CallOption) (any, error) {
 	var out any
@@ -7907,6 +7965,20 @@ func (c *Client) KnowledgeUpdate(ctx context.Context, in KnowledgeUpdateInput, o
 func (c *Client) LimitsChannel(ctx context.Context, in LimitsChannelInput, opts ...CallOption) (any, error) {
 	var out any
 	err := c.Call(ctx, "limits.channel", in, &out, opts...)
+	return out, err
+}
+
+// LinkDnsCloudflare: Add a domain's DNS records through a Cloudflare API token, then verify.
+func (c *Client) LinkDnsCloudflare(ctx context.Context, in LinkDnsCloudflareInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "linkDns.cloudflare", in, &out, opts...)
+	return out, err
+}
+
+// LinkDnsDomainConnect: A Domain Connect link that adds a domain's DNS records.
+func (c *Client) LinkDnsDomainConnect(ctx context.Context, in LinkDnsDomainConnectInput, opts ...CallOption) (any, error) {
+	var out any
+	err := c.Call(ctx, "linkDns.domainConnect", in, &out, opts...)
 	return out, err
 }
 

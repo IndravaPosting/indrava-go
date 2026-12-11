@@ -106,3 +106,40 @@ func TestImportURL(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMatchChannels(t *testing.T) {
+	chs := []NamedChannel{
+		{ID: "c1", Name: "Crossly", Provider: "instagram", Handle: "crosslycommerce"},
+		{ID: "c2", Name: "Crossly", Provider: "tiktok"},
+	}
+	sets := []NamedSet{{Name: "Launch", ChannelIDs: []string{"c2"}}}
+	for word, want := range map[string]string{"@crosslycommerce": "c1", "tiktok": "c2", "launch": "c2", "all": "c1,c2"} {
+		got, err := MatchChannels(word, chs, sets)
+		if err != nil || strings.Join(got, ",") != want {
+			t.Fatal(word, got, err)
+		}
+	}
+	if _, err := MatchChannels("crossly", chs, sets); err == nil || !strings.Contains(err.Error(), "matches 2") {
+		t.Fatal(err)
+	}
+	if _, err := MatchChannels("x", chs, sets); err == nil || !strings.Contains(err.Error(), "No channel") {
+		t.Fatal(err)
+	}
+}
+
+func TestResolveChannels(t *testing.T) {
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/sets" {
+			io.WriteString(w, `[{"id":"s","name":"S","channelIds":["c1"]}]`)
+			return
+		}
+		if r.URL.Query().Get("status") != "active" {
+			t.Error(r.URL)
+		}
+		io.WriteString(w, `[{"id":"c1","name":"A","provider":"x","handle":null}]`)
+	})
+	ids, err := c.ResolveChannels(context.Background(), []string{"x", "s"})
+	if err != nil || strings.Join(ids, ",") != "c1" {
+		t.Fatal(ids, err)
+	}
+}

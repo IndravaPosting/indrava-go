@@ -24,7 +24,7 @@ import (
 const DefaultBaseURL = "https://api.indrava.net"
 
 // Version is the version of this module.
-const Version = "0.2.2"
+const Version = "0.2.3"
 
 type operation struct {
 	method, path string
