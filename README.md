@@ -69,7 +69,24 @@ request, for OAuth tokens that rotate. Without the `posts:publish` scope a key o
   failed, `partial`, or a draft again after its `mediaAsync` files failed.
 - A 403 `INSUFFICIENT_SCOPE` names the missing scope in `Data["required"]`.
 - Another host: `WithBaseURL("https://api.example.com")` (origin, without `/api/v1`) or `INDRAVA_BASE_URL`.
-- Webhooks: `indrava.VerifyWebhook(secret, rawBody, r.Header)`.
+
+## Webhooks
+
+```go
+body, _ := io.ReadAll(r.Body) // the raw body, not re-encoded JSON
+ev, err := indrava.ParseWebhook(secret, body, r.Header) // checks the signature and its age
+if err != nil {
+	http.Error(w, "bad signature", 400)
+	return
+}
+if ev.Type == indrava.EventPostPublished {
+	d, _ := ev.Decode() // *indrava.PostPublishedData
+	fmt.Println(d.(*indrava.PostPublishedData).PostID)
+}
+```
+
+`VerifyWebhook(secret, body, r.Header)` only checks the signature. Every event type is an `Event…`
+constant with a typed `…Data` struct.
 
 `examples/` has listing channels, scheduling a post with media and listing posts.
 

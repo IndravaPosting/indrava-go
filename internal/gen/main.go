@@ -255,5 +255,94 @@ func generate(doc obj) ([]byte, error) {
 	b.WriteString("var operations = map[string]operation{\n" + table.String() + "}\n\n")
 	b.Write(inputs.Bytes())
 	b.Write(methods.Bytes())
+	b.Write(webhookTypes(doc))
 	return format.Source(b.Bytes())
+}
+
+// webhookTypes writes the event type constants, one struct per event's data and the table Event.Decode uses.
+func webhookTypes(doc obj) []byte {
+	schemas := sub(sub(doc, "components"), "schemas")
+	var events []string
+	for k := range sub(doc, "webhooks") {
+		events = append(events, k)
+	}
+	sort.Strings(events)
+	var consts, table, structs bytes.Buffer
+	var dataStruct func(name, comment string, s obj)
+	var dataType func(name string, s obj) string
+	dataType = func(name string, s obj) string {
+		t, _ := s["type"].(string)
+		nullable := false
+		if l, ok := s["type"].([]any); ok { // [x, "null"]
+			for _, v := range l {
+				if v != "null" {
+					t = v.(string)
+				} else {
+					nullable = true
+				}
+			}
+		}
+		var e string
+		switch t {
+		case "string":
+			e = "string"
+		case "integer":
+			e = "int"
+		case "number":
+			e = "float64"
+		case "boolean":
+			e = "bool"
+		case "array":
+			return "[]" + dataType(name+"Item", sub(s, "items"))
+		case "object":
+			if len(sub(s, "properties")) == 0 {
+				return "map[string]any"
+			}
+			dataStruct(name, "", s)
+			e = name
+		default:
+			return "any"
+		}
+		if nullable {
+			return "*" + e
+		}
+		return e
+	}
+	dataStruct = func(name, comment string, s obj) {
+		props := sub(s, "properties")
+		var keys []string
+		for k := range props {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		required := map[string]bool{}
+		for _, r := range list(s, "required") {
+			required[r.(string)] = true
+		}
+		var body bytes.Buffer
+		for _, k := range keys {
+			f := ident(k)
+			t, tag := dataType(name+f, props[k].(obj)), k
+			if !required[k] {
+				if !strings.HasPrefix(t, "*") && !strings.HasPrefix(t, "[]") && !strings.HasPrefix(t, "map") && t != "any" {
+					t = "*" + t
+				}
+				tag += ",omitempty"
+			}
+			fmt.Fprintf(&body, "\t%s %s `json:%q`\n", f, t, tag)
+		}
+		fmt.Fprintf(&structs, "%stype %s struct {\n%s}\n\n", comment, name, body.String())
+	}
+	for _, ev := range events {
+		ref := str(sub(sub(sub(sub(sub(sub(sub(doc, "webhooks"), ev), "post"), "requestBody"), "content"), "application/json"), "schema"), "$ref")
+		p := strings.TrimSuffix(strings.TrimPrefix(ref, "#/components/schemas/"), "Event")
+		fmt.Fprintf(&consts, "\tEvent%s EventType = %q\n", p, ev)
+		fmt.Fprintf(&table, "\tEvent%s: func() any { return new(%sData) },\n", p, p)
+		dataStruct(p+"Data", "// "+p+"Data is the data of "+ev+": "+strings.TrimRight(str(sub(schemas, p+"Event"), "description"), ".")+".\n", sub(schemas, p+"Data"))
+	}
+	var b bytes.Buffer
+	b.WriteString("// EventType is the type of a webhook event.\ntype EventType string\n\n// Every webhook event type.\nconst (\n" + consts.String() + ")\n\n")
+	b.WriteString("var eventData = map[EventType]func() any{\n" + table.String() + "}\n\n")
+	b.Write(structs.Bytes())
+	return b.Bytes()
 }

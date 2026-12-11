@@ -9505,3 +9505,487 @@ func (c *Client) XCreditsStatus(ctx context.Context, opts ...CallOption) (any, e
 	err := c.Call(ctx, "xCredits.status", nil, &out, opts...)
 	return out, err
 }
+
+// EventType is the type of a webhook event.
+type EventType string
+
+// Every webhook event type.
+const (
+	EventAnalyticsSynced      EventType = "analytics.synced"
+	EventApprovalDecided      EventType = "approval.decided"
+	EventApprovalReminder     EventType = "approval.reminder"
+	EventApprovalRequested    EventType = "approval.requested"
+	EventAutomationTriggered  EventType = "automation.triggered"
+	EventChannelConnected     EventType = "channel.connected"
+	EventChannelExpiring      EventType = "channel.expiring"
+	EventChannelNeedsReauth   EventType = "channel.needs_reauth"
+	EventChannelPaused        EventType = "channel.paused"
+	EventChannelRemoved       EventType = "channel.removed"
+	EventCommentMentioned     EventType = "comment.mentioned"
+	EventGenerationFinished   EventType = "generation.finished"
+	EventInboxMessageReceived EventType = "inbox.message_received"
+	EventInboxSpike           EventType = "inbox.spike"
+	EventMediaJobFinished     EventType = "media.job_finished"
+	EventMediaUploaded        EventType = "media.uploaded"
+	EventMessageReceived      EventType = "message.received"
+	EventPostCancelled        EventType = "post.cancelled"
+	EventPostCreated          EventType = "post.created"
+	EventPostDeleted          EventType = "post.deleted"
+	EventPostFailed           EventType = "post.failed"
+	EventPostMediaReady       EventType = "post.media_ready"
+	EventPostPartial          EventType = "post.partial"
+	EventPostPublished        EventType = "post.published"
+	EventPostRecycled         EventType = "post.recycled"
+	EventPostReminderDue      EventType = "post.reminder_due"
+	EventPostRescheduled      EventType = "post.rescheduled"
+	EventPostScheduled        EventType = "post.scheduled"
+	EventPostUpdated          EventType = "post.updated"
+	EventPublishingPaused     EventType = "publishing.paused"
+	EventPublishingResumed    EventType = "publishing.resumed"
+	EventQueueLow             EventType = "queue.low"
+	EventQueueReminder        EventType = "queue.reminder"
+	EventReviewReceived       EventType = "review.received"
+	EventTargetFailed         EventType = "target.failed"
+	EventTargetMetrics        EventType = "target.metrics"
+	EventTargetProcessing     EventType = "target.processing"
+	EventTargetPublished      EventType = "target.published"
+	EventTargetRetrying       EventType = "target.retrying"
+	EventTargetSettled        EventType = "target.settled"
+	EventTargetStaged         EventType = "target.staged"
+	EventTargetWaitingInInbox EventType = "target.waiting_in_inbox"
+	EventTaskAssigned         EventType = "task.assigned"
+	EventXCreditsLow          EventType = "x_credits.low"
+)
+
+var eventData = map[EventType]func() any{
+	EventAnalyticsSynced:      func() any { return new(AnalyticsSyncedData) },
+	EventApprovalDecided:      func() any { return new(ApprovalDecidedData) },
+	EventApprovalReminder:     func() any { return new(ApprovalReminderData) },
+	EventApprovalRequested:    func() any { return new(ApprovalRequestedData) },
+	EventAutomationTriggered:  func() any { return new(AutomationTriggeredData) },
+	EventChannelConnected:     func() any { return new(ChannelConnectedData) },
+	EventChannelExpiring:      func() any { return new(ChannelExpiringData) },
+	EventChannelNeedsReauth:   func() any { return new(ChannelNeedsReauthData) },
+	EventChannelPaused:        func() any { return new(ChannelPausedData) },
+	EventChannelRemoved:       func() any { return new(ChannelRemovedData) },
+	EventCommentMentioned:     func() any { return new(CommentMentionedData) },
+	EventGenerationFinished:   func() any { return new(GenerationFinishedData) },
+	EventInboxMessageReceived: func() any { return new(InboxMessageReceivedData) },
+	EventInboxSpike:           func() any { return new(InboxSpikeData) },
+	EventMediaJobFinished:     func() any { return new(MediaJobFinishedData) },
+	EventMediaUploaded:        func() any { return new(MediaUploadedData) },
+	EventMessageReceived:      func() any { return new(MessageReceivedData) },
+	EventPostCancelled:        func() any { return new(PostCancelledData) },
+	EventPostCreated:          func() any { return new(PostCreatedData) },
+	EventPostDeleted:          func() any { return new(PostDeletedData) },
+	EventPostFailed:           func() any { return new(PostFailedData) },
+	EventPostMediaReady:       func() any { return new(PostMediaReadyData) },
+	EventPostPartial:          func() any { return new(PostPartialData) },
+	EventPostPublished:        func() any { return new(PostPublishedData) },
+	EventPostRecycled:         func() any { return new(PostRecycledData) },
+	EventPostReminderDue:      func() any { return new(PostReminderDueData) },
+	EventPostRescheduled:      func() any { return new(PostRescheduledData) },
+	EventPostScheduled:        func() any { return new(PostScheduledData) },
+	EventPostUpdated:          func() any { return new(PostUpdatedData) },
+	EventPublishingPaused:     func() any { return new(PublishingPausedData) },
+	EventPublishingResumed:    func() any { return new(PublishingResumedData) },
+	EventQueueLow:             func() any { return new(QueueLowData) },
+	EventQueueReminder:        func() any { return new(QueueReminderData) },
+	EventReviewReceived:       func() any { return new(ReviewReceivedData) },
+	EventTargetFailed:         func() any { return new(TargetFailedData) },
+	EventTargetMetrics:        func() any { return new(TargetMetricsData) },
+	EventTargetProcessing:     func() any { return new(TargetProcessingData) },
+	EventTargetPublished:      func() any { return new(TargetPublishedData) },
+	EventTargetRetrying:       func() any { return new(TargetRetryingData) },
+	EventTargetSettled:        func() any { return new(TargetSettledData) },
+	EventTargetStaged:         func() any { return new(TargetStagedData) },
+	EventTargetWaitingInInbox: func() any { return new(TargetWaitingInInboxData) },
+	EventTaskAssigned:         func() any { return new(TaskAssignedData) },
+	EventXCreditsLow:          func() any { return new(XCreditsLowData) },
+}
+
+// AnalyticsSyncedData is the data of analytics.synced: Numbers of the platforms' own posts were refreshed.
+type AnalyticsSyncedData struct {
+	Channels float64 `json:"channels"`
+	Posts    float64 `json:"posts"`
+}
+
+// ApprovalDecidedData is the data of approval.decided: A post was approved or rejected.
+type ApprovalDecidedData struct {
+	ActorID  string  `json:"actorId"`
+	Decision string  `json:"decision"`
+	Note     *string `json:"note,omitempty"`
+	PostID   string  `json:"postId"`
+}
+
+// ApprovalReminderData is the data of approval.reminder: A post waiting for approval is close to its time.
+type ApprovalReminderData struct {
+	ApproverIDs []string `json:"approverIds"`
+	Kind        string   `json:"kind"`
+	PostID      string   `json:"postId"`
+}
+
+// ApprovalRequestedData is the data of approval.requested: A post was submitted for approval.
+type ApprovalRequestedData struct {
+	ActorID string `json:"actorId"`
+	PostID  string `json:"postId"`
+}
+
+// AutomationTriggeredData is the data of automation.triggered: An automation with the notify action was triggered.
+type AutomationTriggeredData struct {
+	AutomationID string  `json:"automationId"`
+	ChannelID    *string `json:"channelId,omitempty"`
+	Name         string  `json:"name"`
+	PostID       *string `json:"postId,omitempty"`
+	TargetID     *string `json:"targetId,omitempty"`
+	Trigger      string  `json:"trigger"`
+	URL          *string `json:"url,omitempty"`
+}
+
+// ChannelConnectedData is the data of channel.connected: A channel was connected or reconnected.
+type ChannelConnectedData struct {
+	ActorID   *string `json:"actorId,omitempty"`
+	ChannelID string  `json:"channelId"`
+	ClientID  *string `json:"clientId,omitempty"`
+	InviteID  *string `json:"inviteId,omitempty"`
+	Name      string  `json:"name"`
+	Provider  string  `json:"provider"`
+}
+
+// ChannelExpiringData is the data of channel.expiring: A channel's access expires soon and must be reconnected before then.
+type ChannelExpiringData struct {
+	ChannelID string `json:"channelId"`
+	ExpiresAt string `json:"expiresAt"`
+	Provider  string `json:"provider"`
+}
+
+// ChannelNeedsReauthData is the data of channel.needs_reauth: A channel's access expired and must be reconnected.
+type ChannelNeedsReauthData struct {
+	ChannelID string   `json:"channelId"`
+	PostIDs   []string `json:"postIds,omitempty"`
+	Provider  string   `json:"provider"`
+	Reason    *string  `json:"reason,omitempty"`
+}
+
+// ChannelPausedData is the data of channel.paused: A channel was paused by a member.
+type ChannelPausedData struct {
+	ActorID   *string `json:"actorId,omitempty"`
+	ChannelID string  `json:"channelId"`
+	Provider  string  `json:"provider"`
+	Reason    *string `json:"reason"`
+}
+
+// ChannelRemovedData is the data of channel.removed: A channel was removed.
+type ChannelRemovedData struct {
+	ActorID   *string `json:"actorId,omitempty"`
+	ChannelID string  `json:"channelId"`
+	Provider  string  `json:"provider"`
+}
+
+// CommentMentionedData is the data of comment.mentioned: A member was mentioned in a comment or note.
+type CommentMentionedData struct {
+	ActorID      string   `json:"actorId"`
+	CommentID    *string  `json:"commentId,omitempty"`
+	MentionedIDs []string `json:"mentionedIds,omitempty"`
+	NoteID       *string  `json:"noteId,omitempty"`
+	PostID       *string  `json:"postId,omitempty"`
+	UserID       *string  `json:"userId,omitempty"`
+}
+
+// GenerationFinishedData is the data of generation.finished: An AI image, voice or video generation finished or failed.
+type GenerationFinishedData struct {
+	Error    *string  `json:"error"`
+	JobID    string   `json:"jobId"`
+	Kind     string   `json:"kind"`
+	MediaIDs []string `json:"mediaIds"`
+	Status   string   `json:"status"`
+}
+
+// InboxMessageReceivedData is the data of inbox.message_received: Someone replied to or mentioned one of your channels.
+type InboxMessageReceivedData struct {
+	Author         string  `json:"author"`
+	ChannelID      string  `json:"channelId"`
+	ConversationID string  `json:"conversationId"`
+	Kind           string  `json:"kind"`
+	MessageID      string  `json:"messageId"`
+	Provider       string  `json:"provider"`
+	Text           string  `json:"text"`
+	URL            *string `json:"url,omitempty"`
+}
+
+// InboxSpikeData is the data of inbox.spike: A channel received far more messages than usual this hour.
+type InboxSpikeData struct {
+	ChannelID string  `json:"channelId"`
+	Count     float64 `json:"count"`
+	Usual     float64 `json:"usual"`
+}
+
+// MediaJobFinishedData is the data of media.job_finished: A media job (watermark, clip, conversion) finished or failed.
+type MediaJobFinishedData struct {
+	Error    *string  `json:"error"`
+	JobID    string   `json:"jobId"`
+	Kind     string   `json:"kind"`
+	MediaIDs []string `json:"mediaIds"`
+	Status   string   `json:"status"`
+}
+
+// MediaUploadedData is the data of media.uploaded: A file was added to the media library.
+type MediaUploadedData struct {
+	ActorID *string `json:"actorId,omitempty"`
+	MediaID string  `json:"mediaId"`
+	Mime    string  `json:"mime"`
+	Name    string  `json:"name"`
+	Size    float64 `json:"size"`
+}
+
+// MessageReceivedData is the data of message.received: A private message arrived on one of your channels.
+type MessageReceivedData struct {
+	At             string   `json:"at"`
+	Author         string   `json:"author"`
+	ChannelID      string   `json:"channelId"`
+	ConversationID string   `json:"conversationId"`
+	MediaURLs      []string `json:"mediaUrls"`
+	Provider       string   `json:"provider"`
+	Text           string   `json:"text"`
+	ThreadID       string   `json:"threadId"`
+}
+
+// PostCancelledData is the data of post.cancelled: A scheduled post was cancelled and taken off the calendar.
+type PostCancelledData struct {
+	ActorID *string `json:"actorId,omitempty"`
+	PostID  string  `json:"postId"`
+}
+
+// PostCreatedData is the data of post.created: A post was saved for the first time, as a draft or scheduled.
+type PostCreatedData struct {
+	ActorID *string `json:"actorId,omitempty"`
+	PostID  string  `json:"postId"`
+	Status  string  `json:"status"`
+}
+
+// PostDeletedData is the data of post.deleted: A post was deleted.
+type PostDeletedData struct {
+	ActorID *string `json:"actorId,omitempty"`
+	PostID  string  `json:"postId"`
+	Status  string  `json:"status"`
+}
+
+// PostFailedData is the data of post.failed: A post finished with at least one channel failed.
+type PostFailedData struct {
+	ErrorCode *string `json:"errorCode,omitempty"`
+	PostID    string  `json:"postId"`
+}
+
+// PostMediaReadyData is the data of post.media_ready: The files of a post created with mediaAsync were imported and the post was saved as asked.
+type PostMediaReadyData struct {
+	PostID string `json:"postId"`
+	Status string `json:"status"`
+}
+
+// PostPartialData is the data of post.partial: A post published on some channels and failed on others.
+type PostPartialData struct {
+	Failed    float64 `json:"failed"`
+	PostID    string  `json:"postId"`
+	Published float64 `json:"published"`
+}
+
+// PostPublishedData is the data of post.published: Every channel of a post was published.
+type PostPublishedData struct {
+	PostID string `json:"postId"`
+}
+
+// PostRecycledData is the data of post.recycled: A copy of a post was queued by evergreen recycling or a content list.
+type PostRecycledData struct {
+	ItemID     *string `json:"itemId,omitempty"`
+	ListID     *string `json:"listId,omitempty"`
+	OriginalID *string `json:"originalId,omitempty"`
+	PostID     string  `json:"postId"`
+}
+
+// PostReminderDueData is the data of post.reminder_due: A post for a reminder-only channel is due to be posted by hand.
+type PostReminderDueData struct {
+	ChannelID string   `json:"channelId"`
+	ClientID  *string  `json:"clientId"`
+	Label     string   `json:"label"`
+	PostID    string   `json:"postId"`
+	TargetID  string   `json:"targetId"`
+	UserIDs   []string `json:"userIds"`
+}
+
+// PostRescheduledData is the data of post.rescheduled: A post waiting for approval was moved to another time.
+type PostRescheduledData struct {
+	ActorID     *string `json:"actorId,omitempty"`
+	PostID      string  `json:"postId"`
+	ScheduledAt string  `json:"scheduledAt"`
+}
+
+// PostScheduledData is the data of post.scheduled: A post was scheduled or rescheduled.
+type PostScheduledData struct {
+	ActorID     *string `json:"actorId,omitempty"`
+	PostID      string  `json:"postId"`
+	ScheduledAt string  `json:"scheduledAt"`
+}
+
+// PostUpdatedData is the data of post.updated: A post's text, channels or time were changed.
+type PostUpdatedData struct {
+	ActorID *string `json:"actorId,omitempty"`
+	PostID  string  `json:"postId"`
+	Status  string  `json:"status"`
+}
+
+// PublishingPausedData is the data of publishing.paused: Publishing was paused for the workspace or a client.
+type PublishingPausedData struct {
+	By       string  `json:"by"`
+	ClientID *string `json:"clientId"`
+	PauseID  string  `json:"pauseId"`
+	Reason   *string `json:"reason"`
+}
+
+// PublishingResumedData is the data of publishing.resumed: Publishing was resumed after a pause.
+type PublishingResumedData struct {
+	By       string  `json:"by"`
+	ClientID *string `json:"clientId"`
+	Handled  float64 `json:"handled"`
+	Overdue  string  `json:"overdue"`
+	PauseID  string  `json:"pauseId"`
+}
+
+// QueueLowData is the data of queue.low: A channel's queue or content list is running low.
+type QueueLowData struct {
+	Below     float64 `json:"below"`
+	Channel   string  `json:"channel"`
+	ChannelID *string `json:"channelId,omitempty"`
+	ListID    *string `json:"listId,omitempty"`
+	Queued    float64 `json:"queued"`
+}
+
+// QueueReminderData is the data of queue.reminder: A channel is behind its weekly posting goal with the week nearly over.
+type QueueReminderData struct {
+	Channel     string  `json:"channel"`
+	ChannelID   string  `json:"channelId"`
+	Goal        any     `json:"goal"`
+	Published   float64 `json:"published"`
+	Scheduled   float64 `json:"scheduled"`
+	StreakWeeks float64 `json:"streakWeeks"`
+}
+
+// ReviewReceivedData is the data of review.received: A new review arrived on one of your channels.
+type ReviewReceivedData struct {
+	Author    string   `json:"author"`
+	ChannelID string   `json:"channelId"`
+	Provider  string   `json:"provider"`
+	Rating    *float64 `json:"rating,omitempty"`
+	ReviewID  string   `json:"reviewId"`
+	Text      string   `json:"text"`
+	URL       *string  `json:"url,omitempty"`
+}
+
+// TargetFailedData is the data of target.failed: Publishing a post to one channel failed for good.
+type TargetFailedData struct {
+	ChannelID string  `json:"channelId"`
+	Error     string  `json:"error"`
+	ErrorCode *string `json:"errorCode,omitempty"`
+	PostID    string  `json:"postId"`
+	Retriable *bool   `json:"retriable,omitempty"`
+	TargetID  string  `json:"targetId"`
+}
+
+// TargetMetricsData is the data of target.metrics: New numbers arrived for a post published to one channel.
+type TargetMetricsData struct {
+	At          string   `json:"at"`
+	ChannelID   string   `json:"channelId"`
+	Clicks      *float64 `json:"clicks"`
+	Impressions *float64 `json:"impressions"`
+	Likes       float64  `json:"likes"`
+	PostID      string   `json:"postId"`
+	Replies     float64  `json:"replies"`
+	Reposts     float64  `json:"reposts"`
+	TargetID    string   `json:"targetId"`
+}
+
+// TargetProcessingData is the data of target.processing: A post's video started uploading to one channel.
+type TargetProcessingData struct {
+	ChannelID string  `json:"channelId"`
+	Part      float64 `json:"part"`
+	PostID    string  `json:"postId"`
+	TargetID  string  `json:"targetId"`
+}
+
+type TargetPublishedDataCommentError struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+type TargetPublishedDataWarningsItem struct {
+	Code      string  `json:"code"`
+	Message   string  `json:"message"`
+	PartIndex float64 `json:"partIndex"`
+}
+
+// TargetPublishedData is the data of target.published: A post was published to one channel.
+type TargetPublishedData struct {
+	ChannelID    string                            `json:"channelId"`
+	CommentError *TargetPublishedDataCommentError  `json:"commentError,omitempty"`
+	PostID       string                            `json:"postId"`
+	RemoteID     *string                           `json:"remoteId,omitempty"`
+	RemoteURL    *string                           `json:"remoteUrl,omitempty"`
+	TargetID     string                            `json:"targetId"`
+	URL          *string                           `json:"url,omitempty"`
+	Warning      *string                           `json:"warning,omitempty"`
+	Warnings     []TargetPublishedDataWarningsItem `json:"warnings,omitempty"`
+}
+
+// TargetRetryingData is the data of target.retrying: Publishing to one channel failed and will be tried again.
+type TargetRetryingData struct {
+	ChannelID string  `json:"channelId"`
+	ErrorCode *string `json:"errorCode,omitempty"`
+	PostID    string  `json:"postId"`
+	RetryAt   *string `json:"retryAt,omitempty"`
+	TargetID  string  `json:"targetId"`
+}
+
+type TargetSettledDataCommentError struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+// TargetSettledData is the data of target.settled: A channel finished processing a published post and its final link is known.
+type TargetSettledData struct {
+	ChannelID    string                         `json:"channelId"`
+	CommentError *TargetSettledDataCommentError `json:"commentError,omitempty"`
+	PostID       string                         `json:"postId"`
+	RemoteID     *string                        `json:"remoteId,omitempty"`
+	TargetID     string                         `json:"targetId"`
+	URL          *string                        `json:"url,omitempty"`
+}
+
+// TargetStagedData is the data of target.staged: A post's video was uploaded ahead of time and goes public at the post's time.
+type TargetStagedData struct {
+	ChannelID   string `json:"channelId"`
+	PostID      string `json:"postId"`
+	ScheduledAt string `json:"scheduledAt"`
+	TargetID    string `json:"targetId"`
+}
+
+// TargetWaitingInInboxData is the data of target.waiting_in_inbox: A post was sent to the TikTok inbox and waits for the person to post it in the app.
+type TargetWaitingInInboxData struct {
+	ChannelID string  `json:"channelId"`
+	PostID    string  `json:"postId"`
+	RemoteID  *string `json:"remoteId,omitempty"`
+	TargetID  string  `json:"targetId"`
+}
+
+// TaskAssignedData is the data of task.assigned: A task on a post was assigned to a member.
+type TaskAssignedData struct {
+	ActorID    string `json:"actorId"`
+	AssigneeID string `json:"assigneeId"`
+	PostID     string `json:"postId"`
+	TaskID     string `json:"taskId"`
+}
+
+// XCreditsLowData is the data of x_credits.low: The X credits balance is below what the next 7 days of scheduled X posts cost.
+type XCreditsLowData struct {
+	Currency string  `json:"currency"`
+	Left     float64 `json:"left"`
+	Needed   float64 `json:"needed"`
+}

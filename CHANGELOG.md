@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-11)
+
+- Typed webhook events: `EventType` constants, one `<Type>Data` struct per event, `Event` with `Decode()`.
+- `ParseWebhook`: verify a delivery and parse its envelope.
+
 ## 0.2.1
 
 - `GET /links/domains/{host}/setup`: the setup snippets for a short-link domain (proxy or redirect).

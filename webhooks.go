@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -48,4 +49,34 @@ func VerifyWebhookAt(secret string, body []byte, h http.Header, tolerance time.D
 		}
 	}
 	return errors.Join(ErrWebhook, errors.New("no signature matches"))
+}
+
+// Event is a webhook delivery: Type says which *<Type>Data Decode returns.
+type Event struct {
+	ID             string          `json:"id"`
+	Type           EventType       `json:"type"`
+	Timestamp      string          `json:"timestamp"`
+	OrganizationID string          `json:"organization_id"`
+	Data           json.RawMessage `json:"data"`
+}
+
+// ParseWebhook verifies a delivery like VerifyWebhook, then parses its envelope.
+func ParseWebhook(secret string, body []byte, h http.Header) (Event, error) {
+	var e Event
+	if err := VerifyWebhook(secret, body, h); err != nil {
+		return e, err
+	}
+	err := json.Unmarshal(body, &e)
+	return e, err
+}
+
+// Decode parses Data into the type's struct, e.g. *PostPublishedData for EventPostPublished.
+// An event type this version does not know decodes to map[string]any.
+func (e Event) Decode() (any, error) {
+	if newData, ok := eventData[e.Type]; ok {
+		out := newData()
+		return out, json.Unmarshal(e.Data, out)
+	}
+	var out map[string]any
+	return out, json.Unmarshal(e.Data, &out)
 }

@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -196,5 +197,41 @@ func TestVerifyWebhook(t *testing.T) {
 	}
 	if err := VerifyWebhookAt(secret, body, http.Header{}, 5*time.Minute, now); !errors.Is(err, ErrWebhook) {
 		t.Fatal("missing headers must fail")
+	}
+}
+
+func TestWebhookVector(t *testing.T) {
+	secret, body, now := "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", []byte(`{"test": 2432232314}`), time.Unix(1614265330, 0)
+	h := http.Header{}
+	h.Set("Webhook-Id", "msg_p5jXN8AQM9LWM0D4loKWxJek")
+	h.Set("Webhook-Timestamp", "1614265330")
+	sig := "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+	for _, s := range []string{sig, "v1,AAAA " + sig} {
+		h.Set("Webhook-Signature", s)
+		if err := VerifyWebhookAt(secret, body, h, 5*time.Minute, now); err != nil {
+			t.Fatal(s, err)
+		}
+	}
+	if VerifyWebhookAt(secret, []byte(`{"test": 2432232315}`), h, 5*time.Minute, now) == nil {
+		t.Fatal("a wrong body must fail")
+	}
+	if VerifyWebhookAt(secret, body, h, 5*time.Minute, now.Add(301*time.Second)) == nil {
+		t.Fatal("a stale timestamp must fail")
+	}
+	h.Del("Webhook-Signature")
+	if VerifyWebhookAt(secret, body, h, 5*time.Minute, now) == nil {
+		t.Fatal("a missing header must fail")
+	}
+}
+
+func TestEventDecode(t *testing.T) {
+	var e Event
+	if err := json.Unmarshal([]byte(`{"id":"evt_1","type":"target.failed","timestamp":"2026-12-11T00:00:00Z","organization_id":"org_1","data":{"postId":"p","targetId":"t","channelId":"c","error":"no","retriable":false}}`), &e); err != nil {
+		t.Fatal(err)
+	}
+	d, err := e.Decode()
+	f, ok := d.(*TargetFailedData)
+	if err != nil || !ok || f.PostID != "p" || f.Retriable == nil || *f.Retriable || f.ErrorCode != nil {
+		t.Fatalf("%#v %v", d, err)
 	}
 }
